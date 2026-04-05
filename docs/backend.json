@@ -1,0 +1,606 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores profile information for a user registered in the AI English Assistant system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "externalAuthId": {
+          "type": "string",
+          "description": "The unique identifier from the external authentication system (e.g., Firebase Auth UID) that corresponds to this user profile. (Relationship: External Auth 1:1 UserProfile)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user, used for communication.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time when the user registered in the system.",
+          "format": "date-time"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the system (e.g., 'student', 'teacher', 'admin')."
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthId",
+        "firstName",
+        "lastName",
+        "email",
+        "registrationDate",
+        "role"
+      ]
+    },
+    "VocabularyWord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VocabularyWord",
+      "type": "object",
+      "description": "Stores individual vocabulary words, their definitions, and example sentences for the dynamic vocabulary builder feature.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VocabularyWord entity."
+        },
+        "word": {
+          "type": "string",
+          "description": "The vocabulary word itself."
+        },
+        "definition": {
+          "type": "string",
+          "description": "The meaning or definition of the vocabulary word."
+        },
+        "exampleSentence": {
+          "type": "string",
+          "description": "An example sentence demonstrating the usage of the word."
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "description": "The perceived difficulty level of the word (e.g., 'beginner', 'intermediate', 'advanced')."
+        },
+        "addedDate": {
+          "type": "string",
+          "description": "The date and time when this vocabulary word was added to the system.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "word",
+        "definition",
+        "exampleSentence",
+        "difficultyLevel",
+        "addedDate"
+      ]
+    },
+    "UserVocabulary": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserVocabulary",
+      "type": "object",
+      "description": "Tracks the relationship between a user and the vocabulary words they are learning or have mastered, including their progress.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserVocabulary entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who is learning this word. (Relationship: UserProfile 1:N UserVocabulary)"
+        },
+        "vocabularyWordId": {
+          "type": "string",
+          "description": "Reference to the VocabularyWord being learned. (Relationship: VocabularyWord 1:N UserVocabulary)"
+        },
+        "masteryLevel": {
+          "type": "number",
+          "description": "A numerical representation of the user's mastery of the word (e.g., 0 for new, 5 for mastered)."
+        },
+        "lastReviewedDate": {
+          "type": "string",
+          "description": "The date and time when the user last reviewed or interacted with this word.",
+          "format": "date-time"
+        },
+        "learnedDate": {
+          "type": "string",
+          "description": "The date and time when the user first achieved mastery of this word.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "vocabularyWordId",
+        "masteryLevel"
+      ]
+    },
+    "Quiz": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quiz",
+      "type": "object",
+      "description": "Defines a single quiz, including its metadata and general structure.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Quiz entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the quiz."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of what the quiz covers."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The difficulty level of the quiz (e.g., 'easy', 'medium', 'hard')."
+        },
+        "createdByUserId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who created this quiz, if applicable (e.g., a teacher or admin). (Relationship: UserProfile 1:N Quiz)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the quiz was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "difficulty",
+        "createdByUserId",
+        "createdAt"
+      ]
+    },
+    "Question": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Question",
+      "type": "object",
+      "description": "Defines an individual question that belongs to a quiz, including its type, options, and correct answer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Question entity."
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to the Quiz this question belongs to. (Relationship: Quiz 1:N Question)"
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The full text of the question."
+        },
+        "questionType": {
+          "type": "string",
+          "description": "The type of question (e.g., 'multiple_choice', 'fill_in_the_blank', 'true_false')."
+        },
+        "options": {
+          "type": "array",
+          "description": "An array of possible answer options for multiple-choice questions.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The correct answer to the question."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "An optional explanation for the correct answer."
+        },
+        "order": {
+          "type": "number",
+          "description": "The display order of the question within its quiz."
+        }
+      },
+      "required": [
+        "id",
+        "quizId",
+        "questionText",
+        "questionType",
+        "correctAnswer",
+        "order"
+      ]
+    },
+    "QuizAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuizAttempt",
+      "type": "object",
+      "description": "Records a user's single attempt at taking a specific quiz, including start/end times and overall score.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QuizAttempt entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who made this quiz attempt. (Relationship: UserProfile 1:N QuizAttempt)"
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to the Quiz that was attempted. (Relationship: Quiz 1:N QuizAttempt)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The date and time when the quiz attempt started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The date and time when the quiz attempt ended.",
+          "format": "date-time"
+        },
+        "score": {
+          "type": "number",
+          "description": "The total score achieved by the user for this quiz attempt."
+        },
+        "isCompleted": {
+          "type": "boolean",
+          "description": "Indicates whether the quiz attempt was fully completed."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "quizId",
+        "startTime",
+        "score",
+        "isCompleted"
+      ]
+    },
+    "QuizAnswer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuizAnswer",
+      "type": "object",
+      "description": "Stores a user's submitted answer for a specific question within a particular quiz attempt.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QuizAnswer entity."
+        },
+        "quizAttemptId": {
+          "type": "string",
+          "description": "Reference to the QuizAttempt this answer belongs to. (Relationship: QuizAttempt 1:N QuizAnswer)"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Reference to the Question that was answered. (Relationship: Question 1:N QuizAnswer)"
+        },
+        "submittedAnswer": {
+          "type": "string",
+          "description": "The answer submitted by the user for this question."
+        },
+        "isCorrect": {
+          "type": "boolean",
+          "description": "Indicates whether the submitted answer was correct."
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Optional AI-generated feedback specific to the user's submitted answer for this question."
+        }
+      },
+      "required": [
+        "id",
+        "quizAttemptId",
+        "questionId",
+        "submittedAnswer",
+        "isCorrect"
+      ]
+    },
+    "VoicePracticeSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VoicePracticeSession",
+      "type": "object",
+      "description": "Records a user's voice practice session, including the prompt, recorded audio, and AI feedback/scores.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VoicePracticeSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who performed this practice. (Relationship: UserProfile 1:N VoicePracticeSession)"
+        },
+        "promptText": {
+          "type": "string",
+          "description": "The target sentence or phrase the user was prompted to speak."
+        },
+        "recordedAudioUrl": {
+          "type": "string",
+          "description": "The URL to the stored audio recording of the user's speech.",
+          "format": "uri"
+        },
+        "aiFeedback": {
+          "type": "string",
+          "description": "AI-generated textual feedback on the user's pronunciation and fluency."
+        },
+        "pronunciationScore": {
+          "type": "number",
+          "description": "A numerical score (e.g., 0-100) indicating the quality of the user's pronunciation."
+        },
+        "fluencyScore": {
+          "type": "number",
+          "description": "A numerical score (e.g., 0-100) indicating the fluency of the user's speech."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "A combined numerical score representing the overall performance in the practice session."
+        },
+        "practiceDate": {
+          "type": "string",
+          "description": "The date and time when this voice practice session occurred.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "promptText",
+        "recordedAudioUrl",
+        "aiFeedback",
+        "pronunciationScore",
+        "fluencyScore",
+        "overallScore",
+        "practiceDate"
+      ]
+    },
+    "GrammarCorrectionSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GrammarCorrectionSession",
+      "type": "object",
+      "description": "Records a user's interaction with the grammar correction tool, storing original and corrected texts with feedback.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GrammarCorrectionSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who used the grammar correction tool. (Relationship: UserProfile 1:N GrammarCorrectionSession)"
+        },
+        "originalText": {
+          "type": "string",
+          "description": "The original text submitted by the user for grammar correction."
+        },
+        "correctedText": {
+          "type": "string",
+          "description": "The AI-corrected version of the original text."
+        },
+        "feedback": {
+          "type": "string",
+          "description": "AI-generated feedback explaining the grammar corrections made."
+        },
+        "correctionDate": {
+          "type": "string",
+          "description": "The date and time when the grammar correction was performed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "originalText",
+        "correctedText",
+        "feedback",
+        "correctionDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. Document ID (`userId`) must match `request.auth.uid` and `resource.data.externalAuthId`. Accessible only by the owning user. Includes `externalAuthId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching `request.auth.uid` and the `externalAuthId` field within the document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/vocabulary/{userVocabularyId}",
+        "definition": {
+          "entityName": "UserVocabulary",
+          "schema": {
+            "$ref": "#/backend/entities/UserVocabulary"
+          },
+          "description": "Tracks a specific user's progress and mastery level for individual vocabulary words. Accessible only by the owning user (`userId` from path matches `request.auth.uid` and `resource.data.userId`). Includes denormalized 'userId' in the document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching `request.auth.uid`."
+            },
+            {
+              "name": "userVocabularyId",
+              "description": "The unique identifier for the user's specific vocabulary entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/quizAttempts/{quizAttemptId}",
+        "definition": {
+          "entityName": "QuizAttempt",
+          "schema": {
+            "$ref": "#/backend/entities/QuizAttempt"
+          },
+          "description": "Records a user's attempt at a specific quiz. Accessible only by the owning user (`userId` from path matches `request.auth.uid` and `resource.data.userId`). Includes denormalized 'userId' in the document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching `request.auth.uid`."
+            },
+            {
+              "name": "quizAttemptId",
+              "description": "The unique identifier for a specific quiz attempt."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/quizAttempts/{quizAttemptId}/answers/{quizAnswerId}",
+        "definition": {
+          "entityName": "QuizAnswer",
+          "schema": {
+            "$ref": "#/backend/entities/QuizAnswer"
+          },
+          "description": "Stores a user's answer to a specific question within a quiz attempt. Accessible only by the owning user (`userId` from path matches `request.auth.uid`). Includes denormalized `quizAttemptId` in the document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching `request.auth.uid`."
+            },
+            {
+              "name": "quizAttemptId",
+              "description": "The unique identifier for the parent quiz attempt."
+            },
+            {
+              "name": "quizAnswerId",
+              "description": "The unique identifier for a specific answer within an attempt."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/voicePracticeSessions/{sessionId}",
+        "definition": {
+          "entityName": "VoicePracticeSession",
+          "schema": {
+            "$ref": "#/backend/entities/VoicePracticeSession"
+          },
+          "description": "Records a user's voice practice session results and feedback. Accessible only by the owning user (`userId` from path matches `request.auth.uid` and `resource.data.userId`). Includes denormalized 'userId' in the document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching `request.auth.uid`."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for a voice practice session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/grammarCorrectionSessions/{sessionId}",
+        "definition": {
+          "entityName": "GrammarCorrectionSession",
+          "schema": {
+            "$ref": "#/backend/entities/GrammarCorrectionSession"
+          },
+          "description": "Records a user's grammar correction interactions. Accessible only by the owning user (`userId` from path matches `request.auth.uid` and `resource.data.userId`). Includes denormalized 'userId' in the document for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching `request.auth.uid`."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for a grammar correction session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/vocabularyWords/{vocabularyWordId}",
+        "definition": {
+          "entityName": "VocabularyWord",
+          "schema": {
+            "$ref": "#/backend/entities/VocabularyWord"
+          },
+          "description": "Contains system-wide vocabulary words, definitions, and examples. Accessible for reading by all authenticated users. Creation/updates restricted to administrators or teachers.",
+          "params": [
+            {
+              "name": "vocabularyWordId",
+              "description": "The unique identifier for a specific vocabulary word."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/quizzes/{quizId}",
+        "definition": {
+          "entityName": "Quiz",
+          "schema": {
+            "$ref": "#/backend/entities/Quiz"
+          },
+          "description": "Defines system-wide quizzes, accessible for reading by all authenticated users. Creation/management restricted to administrators or teachers.",
+          "params": [
+            {
+              "name": "quizId",
+              "description": "The unique identifier for a specific quiz."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/quizzes/{quizId}/questions/{questionId}",
+        "definition": {
+          "entityName": "Question",
+          "schema": {
+            "$ref": "#/backend/entities/Question"
+          },
+          "description": "Contains individual questions for a specific quiz. Accessible for reading alongside its parent quiz by all authenticated users. Creation/management restricted to administrators or teachers. The `quizId` field in the document matches the parent path for integrity.",
+          "params": [
+            {
+              "name": "quizId",
+              "description": "The unique identifier for the parent quiz."
+            },
+            {
+              "name": "questionId",
+              "description": "The unique identifier for a specific question within a quiz."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{adminId}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "A collection for defining system administrators. Document ID (`adminId`) is the `userId` of an admin. Existence of a document here grants global admin privileges, enabling 'Existence over Content' for DBAC. Accessible only by authenticated administrators.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier of a user who holds administrator privileges, matching their `userId`."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure prioritizes secure, scalable, and debuggable access patterns by adhering strictly to the core design principles. For user-specific data, a hierarchical, path-based ownership model is employed. This means all personal records for a user are nested directly under their unique ID, such as `/users/{userId}/vocabulary/{userVocabularyId}`. This design achieves **Authorization Independence** by ensuring that the `userId` from the path (`{userId}`) directly corresponds to `request.auth.uid` for all read and write operations. Furthermore, key authorization fields like `userId` are explicitly included within the document itself (e.g., `UserVocabulary.userId`), providing an additional layer of integrity and allowing rules to evaluate authorization *without* needing expensive `get()` calls to parent documents. This denormalization is critical for robust security rules and for supporting atomic operations like batch writes or transactions across subcollections.\n\nFor system-wide content like general vocabulary words or quizzes, a top-level collection (`/vocabularyWords` and `/quizzes`) is used. This allows all authenticated users to read and discover this content, directly addressing the '404 error' issue by making these collections easily queryable. The structure supports **QAPs (Rules are not Filters)** by segregating data based on its security posture. For instance, user-owned data is strictly private and accessed via the user's path, while global content (quizzes, vocabulary words) is publicly readable by authenticated users. This means `list` operations on `/vocabularyWords` or `/quizzes` can simply check for `request.auth != null`, ensuring that rules are not used to filter results post-query. Subcollections like `/quizzes/{quizId}/questions` inherit the public read access of their parent and do not require `get()` calls for authorization, as the `quizId` is present in the path and implicitly in the document for integrity. Administrative roles are handled via a dedicated collection (`/roles_admin/{adminId}`), leveraging the DBAC principle of 'Existence over Content' for clear and independent role-based access control."
+  }
+}

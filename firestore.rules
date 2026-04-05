@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * AI English Assistant Security Rules
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a strict path-based ownership model for all user-generated content. 
+     * All personal data (profiles, vocabulary progress, quiz attempts, and practice sessions) 
+     * is nested under the user's unique identifier (/users/{userId}).
+     *
+     * DATA STRUCTURE:
+     * - /users/{userId}: Private user profiles and subcollections for personal tracking.
+     * - /vocabularyWords: Publicly readable system-wide dictionary.
+     * - /quizzes: Publicly readable quiz definitions and question subcollections.
+     * - /roles_admin: A restricted lookup collection for granting global administrative privileges.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Authorization Independence: Critical IDs (like userId) are denormalized into document 
+     *    data to allow rules to verify ownership without additional database lookups.
+     * 2. DBAC (Database Access Control): Admin permissions are managed via the existence of 
+     *    a document in the 'roles_admin' collection, following the "Existence over Content" principle.
+     * 3. Prototyping Flexibility: Rules strictly enforce 'who' can write data, but remain 
+     *    flexible on the 'shape' of the data (excluding relational integrity fields) to allow 
+     *    for rapid feature iteration.
+     * 4. Public Discovery: System-wide content (Quizzes, Vocabulary) is listable by all 
+     *    authenticated users to ensure seamless navigation and prevent 404/permission errors.
+     */
+
+    // --- Helper Functions ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Combined ownership and existence check for updates/deletes
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the primary user profile. Users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) if auth.uid matches userId and externalAuthId matches userId.
+     * @deny (get) if requested userId does not match auth.uid.
+     * @principle Validates relational integrity between the Auth UID, Path, and internal fields.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.externalAuthId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.externalAuthId == resource.data.externalAuthId;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Personal vocabulary tracking.
+       * @path /users/{userId}/vocabulary/{userVocabularyId}
+       * @allow (list) if the current user is the owner of the parent path.
+       * @deny (create) if the internal userId field does not match the parent path.
+       * @principle Ensures private subcollections are only accessible to the account owner.
+       */
+      match /vocabulary/{userVocabularyId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description User quiz attempt history.
+       * @path /users/{userId}/quizAttempts/{quizAttemptId}
+       * @allow (get) if auth.uid matches parent userId.
+       * @deny (update) if the attempt has already been created and the userId is being changed.
+       * @principle Implements immutable ownership links for historical records.
+       */
+      match /quizAttempts/{quizAttemptId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Answers submitted within a specific quiz attempt.
+         * @path /users/{userId}/quizAttempts/{quizAttemptId}/answers/{quizAnswerId}
+         * @allow (create) if user owns the attempt and quizAttemptId matches the path.
+         * @principle Enforces deep hierarchical consistency for nested user data.
+         */
+        match /answers/{quizAnswerId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.quizAttemptId == quizAttemptId;
+          allow update: if isExistingOwner(userId) && request.resource.data.quizAttemptId == resource.data.quizAttemptId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description AI-powered voice practice session results.
+       * @path /users/{userId}/voicePracticeSessions/{sessionId}
+       * @allow (create) if auth.uid matches the session's internal userId field.
+       * @principle Relies on denormalized userId for fast write authorization.
+       */
+      match /voicePracticeSessions/{sessionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description History of grammar correction interactions.
+       * @path /users/{userId}/grammarCorrectionSessions/{sessionId}
+       * @allow (list) if the request comes from the owner of the session.
+       * @principle Restricts access to a user's own data tree.
+       */
+      match /grammarCorrectionSessions/{sessionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description System-wide vocabulary words. Open for public discovery by students.
+     * @path /vocabularyWords/{vocabularyWordId}
+     * @allow (list) if the user is signed in.
+     * @deny (create) if the user is not an administrator.
+     * @principle Public Read with Admin-Only writes.
+     */
+    match /vocabularyWords/{vocabularyWordId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description System-wide quizzes. Essential for the 'Start Learning' feature.
+     * @path /quizzes/{quizId}
+     * @allow (get, list) if the user is signed in.
+     * @deny (delete) if requested by a non-admin user.
+     * @principle Ensures availability of global content while protecting it from modification.
+     */
+    match /quizzes/{quizId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+
+      /**
+       * @description Questions associated with a specific quiz.
+       * @path /quizzes/{quizId}/questions/{questionId}
+       * @allow (create) if admin and quizId matches parent path.
+       * @principle Validates relational integrity between the question and its parent quiz.
+       */
+      match /questions/{questionId} {
+        allow get, list: if isSignedIn();
+        allow create: if isAdmin() && request.resource.data.quizId == quizId;
+        allow update: if isAdmin() && request.resource.data.quizId == resource.data.quizId;
+        allow delete: if isAdmin();
+      }
+    }
+
+    /**
+     * @description Administrative roles collection.
+     * @path /roles_admin/{adminId}
+     * @allow (get) if signed in (used for check).
+     * @deny (write) if the user is not already an admin.
+     * @principle DBAC: Uses existence of a document to determine global permissions.
+     */
+    match /roles_admin/{adminId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
