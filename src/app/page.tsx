@@ -14,7 +14,7 @@ export default function Home() {
       <header className="px-6 py-3 flex items-center justify-between bg-white/80 backdrop-blur-xl sticky top-0 z-50 border-b border-white/20 shadow-sm transition-all duration-300">
         <div className="flex items-center gap-2">
           <div className="bg-primary rounded-lg p-1.5 shadow-sm">
-            <GraduationCap className="h-5 w-5 text-white" />
+            <ProjectIcon className="h-5 w-5 text-white" />
           </div>
           <span className="text-xl font-bold text-primary font-headline tracking-tight">Rakshan AI Tutor</span>
         </div>
@@ -154,7 +154,7 @@ export default function Home() {
             <div className="relative z-10 p-12 lg:p-24 text-center space-y-10">
               <h2 className="text-4xl lg:text-7xl font-bold text-white font-headline tracking-tighter">Ready to speak with confidence?</h2>
               <p className="text-primary-foreground/90 text-xl max-w-2xl mx-auto font-medium">
-                Join thousands of students who are using Rakshan AI Tutor to master English.
+                Start your journey with Rakshan AI Tutor to master English today.
               </p>
               <div className="flex flex-col sm:flex-row gap-6 justify-center pt-4">
                 <Button size="lg" variant="secondary" className="rounded-full px-14 h-16 font-bold text-xl shadow-xl hover:scale-105 transition-transform" asChild>
@@ -174,7 +174,7 @@ export default function Home() {
           <div className="space-y-6">
             <div className="flex items-center gap-2">
               <div className="bg-primary rounded-lg p-1.5 shadow-sm">
-                <GraduationCap className="h-6 w-6 text-white" />
+                <ProjectIcon className="h-6 w-6 text-white" />
               </div>
               <span className="text-2xl font-bold text-primary tracking-tight font-headline">Rakshan AI Tutor</span>
             </div>
@@ -216,5 +216,22 @@ export default function Home() {
         </div>
       </footer>
     </div>
+  );
+}
+
+function ProjectIcon({ className }: { className?: string }) {
+  return (
+    <svg 
+      className={className} 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round"
+    >
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </svg>
   );
 }
