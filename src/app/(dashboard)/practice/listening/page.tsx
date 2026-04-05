@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Headphones, Play, Sparkles, RotateCcw, Loader2, Volume2 } from "lucide-react"
+import { Headphones, Play, Sparkles, RotateCcw, Loader2, Volume2, AlertCircle } from "lucide-react"
 import { generateListeningAudio, type ListeningOutput } from "@/ai/flows/listening-practice-flow"
 import { useToast } from "@/hooks/use-toast"
 import { 
@@ -13,27 +13,37 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function ListeningPage() {
   const [text, setText] = useState("Hello! Welcome to Rakshan AI Tutor. Let's practice your English listening skills today. Can you understand what I'm saying?")
   const [voice, setVoice] = useState<'Algenib' | 'Achernar' | 'Orion'>("Algenib")
   const [isGenerating, setIsGenerating] = useState(false)
   const [result, setResult] = useState<ListeningOutput | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const { toast } = useToast()
 
   const handleGenerate = async () => {
     if (!text.trim()) return
     setIsGenerating(true)
     setResult(null)
+    setError(null)
+    
     try {
       const res = await generateListeningAudio({ text, voice })
       setResult(res)
-    } catch (err) {
+      toast({
+        title: "Success",
+        description: "Audio practice generated successfully."
+      })
+    } catch (err: any) {
       console.error(err)
+      const errorMessage = err.message || "Could not generate audio. Please try again with different text."
+      setError(errorMessage)
       toast({
         variant: "destructive",
-        title: "Audio Generation Error",
-        description: "Could not generate audio. Please check your connection."
+        title: "Generation Failed",
+        description: "There was an error creating the audio."
       })
     } finally {
       setIsGenerating(false)
@@ -71,13 +81,14 @@ export default function ListeningPage() {
             </div>
             <textarea 
               className="w-full min-h-[200px] rounded-3xl bg-muted/20 border-border/50 text-lg leading-relaxed resize-none p-6 outline-none focus:ring-2 focus:ring-primary/20"
+              placeholder="Enter text here..."
               value={text}
               onChange={(e) => setText(e.target.value)}
               disabled={isGenerating}
             />
           </CardContent>
           <CardFooter className="bg-muted/30 p-6 flex justify-between gap-4">
-            <Button variant="ghost" className="rounded-full" onClick={() => { setText(""); setResult(null); }} disabled={isGenerating}>
+            <Button variant="ghost" className="rounded-full" onClick={() => { setText(""); setResult(null); setError(null); }} disabled={isGenerating}>
               <RotateCcw className="h-4 w-4 mr-2" /> Reset
             </Button>
             <Button 
@@ -99,7 +110,22 @@ export default function ListeningPage() {
         </Card>
 
         <div className="space-y-6">
-          {!result && !isGenerating && (
+          {error && (
+            <Alert variant="destructive" className="rounded-[2.5rem]">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Problem Generating Audio</AlertTitle>
+              <AlertDescription>
+                {error}
+                <div className="mt-4">
+                   <Button variant="outline" size="sm" className="rounded-full" onClick={handleGenerate}>
+                     Try Again
+                   </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {!result && !isGenerating && !error && (
             <div className="h-full min-h-[300px] flex flex-col items-center justify-center p-12 text-center space-y-4 opacity-50 border-2 border-dashed border-border rounded-[2.5rem] bg-white/30">
               <div className="bg-muted p-8 rounded-full">
                 <Headphones className="h-12 w-12 text-muted-foreground" />
@@ -133,7 +159,7 @@ export default function ListeningPage() {
               </CardHeader>
               <CardContent className="p-10 flex flex-col items-center gap-8">
                 <div className="w-full bg-muted/30 p-8 rounded-[2rem] border-2 border-primary/10">
-                   <audio controls className="w-full h-14 shadow-sm rounded-full">
+                   <audio key={result.audioDataUri} controls className="w-full h-14 shadow-sm rounded-full">
                      <source src={result.audioDataUri} type="audio/wav" />
                      Your browser does not support the audio element.
                    </audio>

@@ -3,7 +3,7 @@
  * @fileOverview A Genkit flow for generating English audio for listening practice.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, googleAIPlugin} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 
@@ -24,6 +24,7 @@ export async function generateListeningAudio(input: ListeningInput): Promise<Lis
 
 /**
  * Converts raw PCM audio data to WAV format.
+ * Gemini TTS returns 24kHz, 16-bit (2 bytes), mono (1 channel) PCM.
  */
 async function toWav(
   pcmData: Buffer,
@@ -39,7 +40,10 @@ async function toWav(
     });
 
     let bufs: any[] = [];
-    writer.on('error', reject);
+    writer.on('error', (err) => {
+      console.error('WAV conversion error:', err);
+      reject(err);
+    });
     writer.on('data', function (d) {
       bufs.push(d);
     });
@@ -59,12 +63,10 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
-    // Generate audio using the Gemini TTS model
-    // We add a strict system instruction to ensure the model only processes the text-to-speech task
-    // and doesn't attempt to generate a text response, which triggers API errors.
+    // We use the specific TTS model instance from the plugin
+    // The prompt is passed directly to avoid triggering conversational text responses
     const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-preview-tts',
-      system: 'You are a specialized text-to-speech engine. Your only task is to convert the provided text into audio. Do not generate any text, explanations, or transcriptions in your response. Only provide the audio output.',
+      model: googleAIPlugin.model('gemini-2.5-flash-preview-tts'),
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -77,12 +79,11 @@ const listeningFlow = ai.defineFlow(
     });
 
     if (!media || !media.url) {
-      throw new Error('No audio media returned from the model.');
+      throw new Error('No audio media returned from the model. Please try a different sentence.');
     }
 
-    // Extract base64 data from the data URI (data:audio/pcm;base64,...)
-    // The model returns raw PCM data, which we need to convert to WAV
-    const base64Data = media.url.split(',')[1] || media.url;
+    // Extract base64 data from the data URI (format: data:audio/pcm;base64,...)
+    const base64Data = media.url.includes(',') ? media.url.split(',')[1] : media.url;
     const audioBuffer = Buffer.from(base64Data, 'base64');
 
     // Convert raw PCM to WAV format for browser compatibility
