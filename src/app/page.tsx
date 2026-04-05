@@ -212,7 +212,7 @@ export default function Home() {
           </div>
         </div>
         <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-border/30 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
-          © {new Date().getFullYear()} Rakshan AI Tutor. Built with Firebase and Genkit.
+          © {new Date().getFullYear()} Rakshan AI Tutor.
         </div>
       </footer>
     </div>
