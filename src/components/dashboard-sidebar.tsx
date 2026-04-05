@@ -2,7 +2,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { 
   LayoutDashboard, 
   Mic, 
@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar"
+import { useAuth } from "@/firebase"
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -36,6 +37,13 @@ const menuItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname()
+  const auth = useAuth()
+  const router = useRouter()
+
+  const handleSignOut = async () => {
+    await auth.signOut()
+    router.push("/")
+  }
 
   return (
     <Sidebar className="border-r border-border/50">
@@ -73,7 +81,7 @@ export function DashboardSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive">
+            <Button variant="ghost" onClick={handleSignOut} className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive">
               <LogOut className="h-5 w-5" />
               <span>Sign Out</span>
             </Button>
