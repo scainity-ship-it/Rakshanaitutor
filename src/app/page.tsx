@@ -51,23 +51,6 @@ export default function Home() {
                 <Button size="lg" className="rounded-full text-lg h-14 px-8 shadow-lg shadow-primary/20" asChild>
                   <Link href="/register">Start Learning Now <ArrowRight className="ml-2 h-5 w-5" /></Link>
                 </Button>
-                <Button size="lg" variant="outline" className="rounded-full text-lg h-14 px-8 border-primary/20" asChild>
-                  <Link href="/dashboard">View Demo</Link>
-                </Button>
-              </div>
-              <div className="flex items-center gap-4 text-sm text-muted-foreground pt-4">
-                <div className="flex -space-x-2">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="w-8 h-8 rounded-full border-2 border-background overflow-hidden bg-muted">
-                      <Image 
-                        src={`https://picsum.photos/seed/user${i}/100/100`} 
-                        alt="User" width={32} height={32} 
-                        data-ai-hint="user avatar"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <span>Trusted by 5,000+ students worldwide</span>
               </div>
             </div>
             <div className="relative group">
