@@ -48,7 +48,7 @@ export default function Home() {
                 <span className="text-primary italic">Faster</span> with AI
               </h1>
               
-              <p className="text-lg text-muted-foreground max-w-lg leading-relaxed pt-2">
+              <p className="text-lg text-muted-foreground leading-relaxed pt-2">
                 Improve your pronunciation, grammar, and vocabulary with personalized AI coaching designed for students.
               </p>
               
