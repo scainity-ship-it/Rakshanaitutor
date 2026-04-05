@@ -23,7 +23,7 @@ export default function Home() {
           <Link href="#about" className="text-sm font-medium hover:text-primary transition-colors">About</Link>
           <Link href="/login" className="text-sm font-medium text-primary hover:opacity-80">Log In</Link>
           <Button asChild className="rounded-full px-6">
-            <Link href="/register">Get Started</Link>
+            <Link href="/register">Start Learning Now</Link>
           </Button>
         </nav>
       </header>
