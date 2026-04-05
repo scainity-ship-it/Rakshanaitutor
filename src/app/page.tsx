@@ -48,10 +48,6 @@ export default function Home() {
                 <span className="text-primary italic">Faster</span> with AI
               </h1>
               
-              <p className="text-lg text-muted-foreground leading-relaxed pt-2">
-                Improve your pronunciation, grammar, and vocabulary with personalized AI coaching designed for students.
-              </p>
-              
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 <Button size="lg" className="rounded-full text-lg h-14 px-10 shadow-xl shadow-primary/20 group" asChild>
                   <Link href="/register">
