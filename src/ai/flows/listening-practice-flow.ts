@@ -3,7 +3,7 @@
  * @fileOverview A Genkit flow for generating English audio for listening practice.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai, googleAIPlugin} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 
@@ -62,12 +62,11 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
-    // The error "Model tried to generate text" happens when the model 
-    // interprets the input as a prompt for conversation. We use a clear 
-    // system instruction to force TTS behavior.
+    // Generate audio using the Gemini TTS model.
+    // We use the most direct configuration to minimize Internal Server Errors (500)
+    // which can be triggered by complex system instructions or strict safety settings in the preview model.
     const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-preview-tts',
-      system: 'You are a dedicated text-to-speech engine. Your ONLY purpose is to read the provided text exactly as written. Never generate conversational text, explanations, or apologies. If you cannot read the text, return no output.',
+      model: googleAIPlugin.model('gemini-2.5-flash-preview-tts'),
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -76,20 +75,11 @@ const listeningFlow = ai.defineFlow(
             prebuiltVoiceConfig: { voiceName: input.voice },
           },
         },
-        // Refusals are generated as text, which crashes the TTS modality.
-        // BLOCK_NONE ensures we get audio even for potentially sensitive topics.
-        safetySettings: [
-          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-          { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
-        ],
       },
     });
 
     if (!media || !media.url) {
-      throw new Error('Audio generation failed. Please try a different sentence or shorter text.');
+      throw new Error('Audio generation failed. The service might be temporarily busy. Please try again with a shorter sentence.');
     }
 
     // Extract base64 data from the data URI (format: data:audio/pcm;base64,...)
