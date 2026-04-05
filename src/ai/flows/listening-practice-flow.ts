@@ -60,8 +60,12 @@ const listeningFlow = ai.defineFlow(
   },
   async input => {
     // Generate audio using the Gemini TTS model
+    // We add a strict system instruction to ensure the model only processes the text-to-speech task
+    // and doesn't attempt to generate a text response, which triggers API errors.
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
+      system: 'You are a specialized text-to-speech engine. Your only task is to convert the provided text into audio. Do not generate any text, explanations, or transcriptions in your response. Only provide the audio output.',
+      prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
@@ -70,7 +74,6 @@ const listeningFlow = ai.defineFlow(
           },
         },
       },
-      prompt: input.text,
     });
 
     if (!media || !media.url) {
@@ -82,7 +85,7 @@ const listeningFlow = ai.defineFlow(
     const base64Data = media.url.split(',')[1] || media.url;
     const audioBuffer = Buffer.from(base64Data, 'base64');
 
-    // Convert raw PCM to WAV format
+    // Convert raw PCM to WAV format for browser compatibility
     const wavBase64 = await toWav(audioBuffer);
 
     return {
