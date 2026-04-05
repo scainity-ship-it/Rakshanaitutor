@@ -3,7 +3,7 @@
  * @fileOverview A Genkit flow for generating English audio for listening practice.
  */
 
-import {ai, googleAIPlugin} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 
@@ -22,6 +22,9 @@ export async function generateListeningAudio(input: ListeningInput): Promise<Lis
   return listeningFlow(input);
 }
 
+/**
+ * Converts raw PCM audio data to WAV format.
+ */
 async function toWav(
   pcmData: Buffer,
   channels = 1,
@@ -56,8 +59,9 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
+    // Generate audio using the Gemini TTS model
     const { media } = await ai.generate({
-      model: googleAIPlugin.model('gemini-2.5-flash-preview-tts'),
+      model: 'googleai/gemini-2.5-flash-preview-tts',
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
@@ -74,6 +78,7 @@ const listeningFlow = ai.defineFlow(
     }
 
     // Extract base64 data from the data URI (data:audio/pcm;base64,...)
+    // The model returns raw PCM data, which we need to convert to WAV
     const base64Data = media.url.split(',')[1] || media.url;
     const audioBuffer = Buffer.from(base64Data, 'base64');
 
