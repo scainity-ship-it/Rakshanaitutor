@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useRef } from "react"
@@ -8,8 +7,13 @@ import { Mic, Square, Sparkles, Volume2, RotateCcw, CheckCircle2, Trophy, Clock,
 import { voicePracticeFeedback, type VoicePracticeFeedbackOutput } from "@/ai/flows/voice-practice-feedback-flow"
 import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useUser, useFirestore } from "@/firebase"
+import { collection, doc, Timestamp } from "firebase/firestore"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 export default function VoicePracticePage() {
+  const { user } = useUser()
+  const db = useFirestore()
   const [isRecording, setIsRecording] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [result, setResult] = useState<VoicePracticeFeedbackOutput | null>(null)
@@ -55,6 +59,7 @@ export default function VoicePracticePage() {
   }
 
   const processAudio = async (blob: Blob) => {
+    if (!user) return
     setIsAnalyzing(true)
     try {
       const reader = new FileReader()
@@ -66,6 +71,22 @@ export default function VoicePracticePage() {
           referenceText: referenceText
         })
         setResult(response)
+
+        // Save to Firestore
+        const sessionId = doc(collection(db, "users", user.uid, "voicePracticeSessions")).id
+        const sessionRef = doc(db, "users", user.uid, "voicePracticeSessions", sessionId)
+        
+        setDocumentNonBlocking(sessionRef, {
+          id: sessionId,
+          userId: user.uid,
+          promptText: referenceText,
+          recordedAudioUrl: "local-blob", // In real app, upload to storage first
+          aiFeedback: response.pronunciationFeedback + "\n" + response.fluencyFeedback,
+          pronunciationScore: response.overallScore, // Simplified
+          fluencyScore: response.overallScore,
+          overallScore: response.overallScore,
+          practiceDate: Timestamp.now().toDate().toISOString()
+        }, { merge: true })
       }
     } catch (err) {
       console.error(err)
@@ -89,9 +110,6 @@ export default function VoicePracticePage() {
             <CardHeader className="p-10 pb-4">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-bold uppercase tracking-widest text-primary px-3 py-1 bg-primary/10 rounded-full">Practice Phrase</span>
-                <Button variant="ghost" size="sm" className="rounded-full gap-2">
-                  <Volume2 className="h-4 w-4" /> Listen
-                </Button>
               </div>
               <CardTitle className="text-2xl font-headline leading-relaxed text-center italic">
                 "{referenceText}"
@@ -124,13 +142,6 @@ export default function VoicePracticePage() {
                 </p>
               </div>
             </CardContent>
-            <CardFooter className="bg-muted/30 p-6 flex justify-center border-t border-border/40">
-              <div className="flex gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-primary/20"></div>
-                <div className="h-1.5 w-8 rounded-full bg-primary"></div>
-                <div className="h-1.5 w-1.5 rounded-full bg-primary/20"></div>
-              </div>
-            </CardFooter>
           </Card>
 
           {error && (

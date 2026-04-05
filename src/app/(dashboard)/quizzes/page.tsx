@@ -1,53 +1,162 @@
-
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { Trophy, ArrowRight, CheckCircle2, Timer, HelpCircle, BrainCircuit, Play, Sparkles } from "lucide-react"
-import { MOCK_QUIZZES } from "@/lib/firebase-mock"
+import { Trophy, ArrowRight, Timer, HelpCircle, BrainCircuit, Play, Sparkles, Loader2, CheckCircle2, XCircle } from "lucide-react"
+import { useCollection, useUser, useFirestore, useMemoFirebase } from "@/firebase"
+import { collection, doc, query, orderBy, Timestamp } from "firebase/firestore"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 export default function QuizzesPage() {
-  const [activeQuiz, setActiveQuiz] = useState<string | null>(null)
+  const { user } = useUser()
+  const db = useFirestore()
+  const [activeQuizId, setActiveQuizId] = useState<string | null>(null)
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
+  const [score, setScore] = useState(0)
+  const [isFinished, setIsFinished] = useState(false)
 
-  if (activeQuiz) {
+  // Fetch all quizzes
+  const quizzesQuery = useMemoFirebase(() => query(collection(db, "quizzes")), [db])
+  const { data: quizzes, isLoading: quizzesLoading } = useCollection(quizzesQuery)
+
+  // Fetch questions for active quiz
+  const questionsQuery = useMemoFirebase(() => {
+    if (!activeQuizId) return null
+    return query(collection(db, "quizzes", activeQuizId, "questions"), orderBy("order", "asc"))
+  }, [db, activeQuizId])
+  const { data: questions, isLoading: questionsLoading } = useCollection(questionsQuery)
+
+  const activeQuiz = useMemo(() => quizzes?.find(q => q.id === activeQuizId), [quizzes, activeQuizId])
+
+  const handleStartQuiz = (id: string) => {
+    setActiveQuizId(id)
+    setCurrentQuestionIndex(0)
+    setScore(0)
+    setIsFinished(false)
+    setSelectedAnswer(null)
+  }
+
+  const handleNext = () => {
+    if (!questions) return
+
+    const isCorrect = selectedAnswer === questions[currentQuestionIndex].correctAnswer
+    if (isCorrect) setScore(prev => prev + 1)
+
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(prev => prev + 1)
+      setSelectedAnswer(null)
+    } else {
+      setIsFinished(true)
+      saveResults(score + (isCorrect ? 1 : 0))
+    }
+  }
+
+  const saveResults = (finalScore: number) => {
+    if (!user || !activeQuizId || !questions) return
+    
+    const attemptId = doc(collection(db, "users", user.uid, "quizAttempts")).id
+    const attemptRef = doc(db, "users", user.uid, "quizAttempts", attemptId)
+    
+    const percentage = Math.round((finalScore / questions.length) * 100)
+    
+    setDocumentNonBlocking(attemptRef, {
+      id: attemptId,
+      userId: user.uid,
+      quizId: activeQuizId,
+      startTime: Timestamp.now().toDate().toISOString(),
+      endTime: Timestamp.now().toDate().toISOString(),
+      score: percentage,
+      isCompleted: true
+    }, { merge: true })
+  }
+
+  if (activeQuizId && questionsLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
+        <Loader2 className="h-10 w-10 text-primary animate-spin" />
+        <p className="text-muted-foreground">Loading quiz questions...</p>
+      </div>
+    )
+  }
+
+  if (activeQuizId && isFinished) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 text-center space-y-8 animate-in fade-in zoom-in duration-500">
+        <div className="h-32 w-32 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+          <Trophy className="h-16 w-16 text-primary" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-4xl font-bold font-headline">Quiz Completed!</h2>
+          <p className="text-xl text-muted-foreground">You scored {Math.round((score / (questions?.length || 1)) * 100)}%</p>
+        </div>
+        <Card className="border-none shadow-sm p-8 bg-muted/30 rounded-3xl">
+          <div className="flex justify-around items-center">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Correct</p>
+              <p className="text-3xl font-bold text-emerald-500">{score}</p>
+            </div>
+            <div className="h-12 w-px bg-border"></div>
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Total Questions</p>
+              <p className="text-3xl font-bold">{questions?.length}</p>
+            </div>
+          </div>
+        </Card>
+        <Button onClick={() => setActiveQuizId(null)} className="rounded-full px-12 h-12 text-lg">
+          Back to Quizzes
+        </Button>
+      </div>
+    )
+  }
+
+  if (activeQuizId && questions && questions.length > 0) {
+    const currentQuestion = questions[currentQuestionIndex]
+    const progress = ((currentQuestionIndex + 1) / questions.length) * 100
+
     return (
       <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in zoom-in duration-500">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setActiveQuiz(null)} className="rounded-full">
+          <Button variant="ghost" onClick={() => setActiveQuizId(null)} className="rounded-full">
             ← Exit Quiz
           </Button>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm font-bold bg-muted px-4 py-2 rounded-full">
-              <Timer className="h-4 w-4 text-primary" /> 12:45
+            <div className="text-sm font-bold text-muted-foreground">
+              Question {currentQuestionIndex + 1} of {questions.length}
             </div>
-            <div className="text-sm font-bold text-muted-foreground">Question 3 of 10</div>
           </div>
         </div>
 
         <div className="space-y-4">
-          <Progress value={30} className="h-2" />
+          <Progress value={progress} className="h-2" />
         </div>
 
         <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden">
           <CardHeader className="p-10 pb-6 text-center space-y-4">
-            <span className="text-xs font-bold uppercase tracking-widest text-primary px-3 py-1 bg-primary/10 rounded-full mx-auto inline-block">Grammar • Intermediate</span>
-            <CardTitle className="text-3xl font-headline leading-tight">Which of the following sentences uses the "Present Perfect" tense correctly?</CardTitle>
+            <span className="text-xs font-bold uppercase tracking-widest text-primary px-3 py-1 bg-primary/10 rounded-full mx-auto inline-block">
+              {activeQuiz?.difficulty} • {activeQuiz?.title}
+            </span>
+            <CardTitle className="text-3xl font-headline leading-tight">{currentQuestion.questionText}</CardTitle>
           </CardHeader>
           <CardContent className="px-10 pb-10 space-y-4">
-            {[
-              "I have went to the store yesterday.",
-              "She has already finished her homework.",
-              "They was eating lunch when I arrived.",
-              "We have being living here for three years."
-            ].map((option, i) => (
+            {currentQuestion.options?.map((option: string, i: number) => (
               <button 
                 key={i} 
-                className="w-full p-6 text-left rounded-3xl border-2 border-border/50 hover:border-primary hover:bg-primary/5 transition-all duration-300 group flex items-center gap-4"
+                onClick={() => setSelectedAnswer(option)}
+                className={`w-full p-6 text-left rounded-3xl border-2 transition-all duration-300 group flex items-center gap-4 ${
+                  selectedAnswer === option 
+                  ? 'border-primary bg-primary/5' 
+                  : 'border-border/50 hover:border-primary hover:bg-primary/5'
+                }`}
               >
-                <div className="h-10 w-10 rounded-2xl bg-muted group-hover:bg-primary group-hover:text-white flex items-center justify-center font-bold transition-colors">
+                <div className={`h-10 w-10 rounded-2xl flex items-center justify-center font-bold transition-colors ${
+                  selectedAnswer === option 
+                  ? 'bg-primary text-white' 
+                  : 'bg-muted group-hover:bg-primary group-hover:text-white'
+                }`}>
                   {String.fromCharCode(65 + i)}
                 </div>
                 <span className="text-lg font-medium">{option}</span>
@@ -56,10 +165,14 @@ export default function QuizzesPage() {
           </CardContent>
           <CardFooter className="bg-muted/30 p-6 flex justify-between items-center px-10">
             <p className="text-sm text-muted-foreground flex items-center gap-2">
-              <HelpCircle className="h-4 w-4" /> Need a hint? (-5 pts)
+              <HelpCircle className="h-4 w-4" /> Select the best answer
             </p>
-            <Button className="rounded-full px-10 h-12 shadow-lg shadow-primary/20">
-              Next Question <ArrowRight className="ml-2 h-4 w-4" />
+            <Button 
+              className="rounded-full px-10 h-12 shadow-lg shadow-primary/20"
+              disabled={!selectedAnswer}
+              onClick={handleNext}
+            >
+              {currentQuestionIndex === questions.length - 1 ? "Finish Quiz" : "Next Question"} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </CardFooter>
         </Card>
@@ -74,83 +187,41 @@ export default function QuizzesPage() {
         <p className="text-muted-foreground">Test your skills and earn points to climb the leaderboard.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {/* Featured Quiz */}
-        <Card className="md:col-span-2 lg:col-span-3 border-none shadow-sm bg-gradient-to-r from-primary to-blue-600 text-white overflow-hidden relative group">
-          <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/quiz-bg/1200/400')] opacity-10 mix-blend-overlay group-hover:scale-105 transition-transform duration-700"></div>
-          <CardContent className="p-10 lg:p-16 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
-            <div className="space-y-6 max-w-xl text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="h-3 w-3" /> Weekly Challenge
-              </div>
-              <h2 className="text-4xl lg:text-6xl font-bold font-headline leading-tight">Mastering Phrasal Verbs</h2>
-              <p className="text-white/80 text-lg leading-relaxed">The most comprehensive quiz on phrasal verbs. 20 questions, 15 minutes, double points today!</p>
-              <Button size="lg" variant="secondary" className="rounded-full px-12 h-14 text-lg font-bold shadow-xl" onClick={() => setActiveQuiz("featured")}>
-                Start Challenge Now
-              </Button>
-            </div>
-            <div className="flex-shrink-0 bg-white/10 backdrop-blur-xl p-8 rounded-[3rem] border border-white/20 text-center space-y-4">
-              <div className="h-20 w-20 bg-accent rounded-3xl mx-auto flex items-center justify-center text-primary shadow-xl">
-                <Trophy className="h-10 w-10" />
-              </div>
-              <div>
-                <p className="text-3xl font-bold">1,500 XP</p>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/60">Reward Potential</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Quiz List */}
-        {MOCK_QUIZZES.map((quiz, i) => (
-          <Card key={quiz.id} className="border-none shadow-sm hover:shadow-xl transition-all duration-300 rounded-[2rem] overflow-hidden group">
-            <CardHeader className="pb-4">
-              <div className="flex justify-between items-start mb-4">
-                <div className="h-12 w-12 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors flex items-center justify-center">
-                  {quiz.category === 'Grammar' ? <BrainCircuit className="h-6 w-6 text-primary" /> : <Trophy className="h-6 w-6 text-primary" />}
-                </div>
-                <Badge variant="outline" className="rounded-full uppercase text-[10px] tracking-widest">{quiz.category}</Badge>
-              </div>
-              <CardTitle className="font-headline text-xl group-hover:text-primary transition-colors">{quiz.title}</CardTitle>
-              <CardDescription className="line-clamp-2">{quiz.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="pb-6 space-y-4">
-              <div className="flex items-center gap-6 text-sm text-muted-foreground">
-                <div className="flex items-center gap-1.5 font-medium">
-                  <HelpCircle className="h-4 w-4" /> {quiz.questionsCount} Qs
-                </div>
-                <div className="flex items-center gap-1.5 font-medium">
-                  <Timer className="h-4 w-4" /> 10m
-                </div>
-              </div>
-              <div className="pt-4 border-t border-border/40">
-                <div className="flex justify-between items-center mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                  <span>Best Score</span>
-                  <span className="text-primary">85%</span>
-                </div>
-                <Progress value={85} className="h-1.5" />
-              </div>
-            </CardContent>
-            <div className="px-6 py-4 bg-muted/30 group-hover:bg-primary/5 transition-colors">
-              <Button variant="ghost" className="w-full rounded-full gap-2 font-bold group-hover:text-primary" onClick={() => setActiveQuiz(quiz.id)}>
-                <Play className="h-4 w-4 fill-current" /> Continue Quiz
-              </Button>
-            </div>
-          </Card>
-        ))}
-
-        {/* Achievement Card */}
-        <Card className="border-none shadow-sm bg-accent text-primary flex flex-col justify-center items-center p-8 text-center space-y-4 rounded-[2rem]">
-          <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center shadow-lg">
-            <Trophy className="h-8 w-8" />
-          </div>
-          <h3 className="text-xl font-bold font-headline">Quiz Master Level 4</h3>
-          <p className="text-sm font-medium opacity-80">You've completed 24 quizzes this month. 6 more to reach Level 5!</p>
-          <Button variant="outline" className="rounded-full border-primary/20 bg-white/20 hover:bg-white/30 text-primary font-bold">
-            View Achievements
-          </Button>
-        </Card>
-      </div>
+      {quizzesLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {[1, 2, 3].map(i => <Card key={i} className="h-64 animate-pulse bg-muted" />)}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {quizzes?.length === 0 ? (
+             <Card className="col-span-full p-12 text-center space-y-4 opacity-50 border-2 border-dashed border-border rounded-3xl">
+               <BrainCircuit className="h-12 w-12 mx-auto text-muted-foreground" />
+               <p className="text-xl font-bold">No quizzes available yet.</p>
+               <p className="text-sm text-muted-foreground">Contact your administrator to add some content.</p>
+             </Card>
+          ) : (
+            quizzes?.map((quiz) => (
+              <Card key={quiz.id} className="border-none shadow-sm hover:shadow-xl transition-all duration-300 rounded-[2rem] overflow-hidden group">
+                <CardHeader className="pb-4">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="h-12 w-12 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors flex items-center justify-center">
+                      <BrainCircuit className="h-6 w-6 text-primary" />
+                    </div>
+                    <Badge variant="outline" className="rounded-full uppercase text-[10px] tracking-widest">{quiz.difficulty}</Badge>
+                  </div>
+                  <CardTitle className="font-headline text-xl group-hover:text-primary transition-colors">{quiz.title}</CardTitle>
+                  <CardDescription className="line-clamp-2">{quiz.description}</CardDescription>
+                </CardHeader>
+                <CardFooter className="px-6 py-4 bg-muted/30 group-hover:bg-primary/5 transition-colors">
+                  <Button variant="ghost" className="w-full rounded-full gap-2 font-bold group-hover:text-primary" onClick={() => handleStartQuiz(quiz.id)}>
+                    <Play className="h-4 w-4 fill-current" /> Start Quiz
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
     </div>
   )
 }

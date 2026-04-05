@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -9,15 +8,20 @@ import { PencilLine, Sparkles, CheckCircle, RotateCcw, AlertCircle } from "lucid
 import { grammarCorrection, type GrammarCorrectionOutput } from "@/ai/flows/grammar-correction-flow"
 import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useUser, useFirestore } from "@/firebase"
+import { collection, doc, Timestamp } from "firebase/firestore"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 export default function GrammarPage() {
+  const { user } = useUser()
+  const db = useFirestore()
   const [text, setText] = useState("")
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [result, setResult] = useState<GrammarCorrectionOutput | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const handleCorrect = async () => {
-    if (!text.trim()) return
+    if (!text.trim() || !user) return
     
     setIsAnalyzing(true)
     setError(null)
@@ -26,6 +30,20 @@ export default function GrammarPage() {
     try {
       const response = await grammarCorrection({ text })
       setResult(response)
+
+      // Save to Firestore
+      const sessionId = doc(collection(db, "users", user.uid, "grammarCorrectionSessions")).id
+      const sessionRef = doc(db, "users", user.uid, "grammarCorrectionSessions", sessionId)
+      
+      setDocumentNonBlocking(sessionRef, {
+        id: sessionId,
+        userId: user.uid,
+        originalText: text,
+        correctedText: response.correctedText,
+        feedback: response.suggestions.join("\n"),
+        correctionDate: Timestamp.now().toDate().toISOString()
+      }, { merge: true })
+
     } catch (err) {
       console.error(err)
       setError("Failed to analyze text. Please try again.")

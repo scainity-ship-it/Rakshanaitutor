@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -13,7 +12,8 @@ import {
   CheckCircle2,
   Calendar,
   Mic,
-  PencilLine
+  PencilLine,
+  Loader2
 } from "lucide-react"
 import {
   ChartContainer,
@@ -22,6 +22,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts"
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, orderBy, limit } from "firebase/firestore"
 
 const weeklyProgressData = [
   { day: "Mon", lessons: 4, hours: 1.2 },
@@ -45,11 +47,47 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export default function DashboardPage() {
+  const { user, isUserLoading } = useUser()
+  const db = useFirestore()
+
+  // Fetch recent activities
+  const quizQuery = useMemoFirebase(() => {
+    if (!user) return null
+    return query(collection(db, "users", user.uid, "quizAttempts"), orderBy("startTime", "desc"), limit(3))
+  }, [db, user])
+  const { data: recentQuizzes } = useCollection(quizQuery)
+
+  const voiceQuery = useMemoFirebase(() => {
+    if (!user) return null
+    return query(collection(db, "users", user.uid, "voicePracticeSessions"), orderBy("practiceDate", "desc"), limit(3))
+  }, [db, user])
+  const { data: recentVoice } = useCollection(voiceQuery)
+
+  const grammarQuery = useMemoFirebase(() => {
+    if (!user) return null
+    return query(collection(db, "users", user.uid, "grammarCorrectionSessions"), orderBy("correctionDate", "desc"), limit(3))
+  }, [db, user])
+  const { data: recentGrammar } = useCollection(grammarQuery)
+
+  const recentActivity = [
+    ...(recentQuizzes?.map(q => ({ title: "Grammar Quiz", type: "Quiz", score: `${q.score}%`, date: new Date(q.startTime).toLocaleDateString(), icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" })) || []),
+    ...(recentVoice?.map(v => ({ title: v.promptText.substring(0, 20) + "...", type: "Voice", score: `${v.overallScore}%`, date: new Date(v.practiceDate).toLocaleDateString(), icon: Mic, color: "text-blue-500", bg: "bg-blue-50" })) || []),
+    ...(recentGrammar?.map(g => ({ title: "Grammar Tool", type: "Correction", score: "Checked", date: new Date(g.correctionDate).toLocaleDateString(), icon: PencilLine, color: "text-emerald-500", bg: "bg-emerald-50" })) || []),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5)
+
+  if (isUserLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight">Welcome back, Rakshan! 👋</h1>
-        <p className="text-muted-foreground">You're on a 5-day learning streak. Keep it up!</p>
+        <h1 className="text-3xl font-bold font-headline tracking-tight">Welcome back{user?.displayName ? `, ${user.displayName}` : ''}! 👋</h1>
+        <p className="text-muted-foreground">You're making great progress in your English journey.</p>
       </div>
 
       {/* Stats Overview */}
@@ -58,7 +96,7 @@ export default function DashboardPage() {
           { label: "Current Level", value: "Intermediate", icon: Target, color: "text-blue-500", bg: "bg-blue-50" },
           { label: "Learning Streak", value: "5 Days", icon: Flame, color: "text-orange-500", bg: "bg-orange-50" },
           { label: "Vocabulary", value: "1,240 Words", icon: BookOpen, color: "text-emerald-500", bg: "bg-emerald-50" },
-          { label: "Quizzes Taken", value: "24", icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" },
+          { label: "Quizzes Taken", value: recentQuizzes?.length || 0, icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" },
         ].map((stat, i) => (
           <Card key={i} className="border-none shadow-sm hover:shadow-md transition-shadow duration-300">
             <CardContent className="p-6">
@@ -84,10 +122,6 @@ export default function DashboardPage() {
               <div>
                 <CardTitle className="font-headline">Activity Overview</CardTitle>
                 <CardDescription>Your weekly learning engagement</CardDescription>
-              </div>
-              <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg text-xs font-medium">
-                <button className="px-3 py-1 bg-white rounded shadow-sm">Weekly</button>
-                <button className="px-3 py-1 text-muted-foreground">Monthly</button>
               </div>
             </div>
           </CardHeader>
@@ -129,29 +163,6 @@ export default function DashboardPage() {
               </div>
               <Progress value={78} className="h-3" />
             </div>
-            
-            <div className="space-y-4 pt-4">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Requirements</h4>
-              <ul className="space-y-3">
-                {[
-                  { text: "Complete 10 Voice Practices", done: true },
-                  { text: "Score > 90% in 5 Grammar Quizzes", done: false },
-                  { text: "Learn 50 new academic words", done: true },
-                  { text: "Achieve Fluency Score of 85", done: false },
-                ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-sm">
-                    {item.done ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
-                    ) : (
-                      <div className="h-5 w-5 rounded-full border-2 border-muted shrink-0" />
-                    )}
-                    <span className={item.done ? "text-muted-foreground line-through" : "font-medium"}>
-                      {item.text}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </CardContent>
         </Card>
       </div>
@@ -161,17 +172,13 @@ export default function DashboardPage() {
         <Card className="border-none shadow-sm overflow-hidden">
           <CardHeader className="bg-white">
             <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">Recent Practice</CardTitle>
+              <CardTitle className="font-headline">Recent Activity</CardTitle>
               <TrendingUp className="h-4 w-4 text-primary" />
             </div>
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y divide-border/50">
-              {[
-                { title: "Article Usage", type: "Grammar", score: "92/100", date: "2 hours ago", icon: PencilLine, color: "text-emerald-500", bg: "bg-emerald-50" },
-                { title: "Ordering Food", type: "Voice", score: "88/100", date: "Yesterday", icon: Mic, color: "text-blue-500", bg: "bg-blue-50" },
-                { title: "Science Vocabulary", type: "Quiz", score: "75/100", date: "May 20, 2024", icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" },
-              ].map((item, i) => (
+              {recentActivity.length > 0 ? recentActivity.map((item, i) => (
                 <div key={i} className="flex items-center gap-4 p-5 hover:bg-muted/30 transition-colors">
                   <div className={`${item.bg} ${item.color} p-2.5 rounded-xl`}>
                     <item.icon className="h-5 w-5" />
@@ -182,10 +189,13 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-primary">{item.score}</p>
-                    <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Score</p>
                   </div>
                 </div>
-              ))}
+              )) : (
+                <div className="p-12 text-center text-muted-foreground">
+                  No recent activities found. Start practicing!
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -201,18 +211,10 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-4 relative z-10">
             <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/15 transition-colors cursor-pointer group">
-              <div className="flex justify-between items-start mb-2">
-                <span className="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-accent text-primary">Priority</span>
-                <Clock className="h-4 w-4 opacity-60" />
-              </div>
               <h4 className="font-bold text-lg group-hover:underline underline-offset-4">Advanced Connectors</h4>
               <p className="text-sm text-white/80 line-clamp-2">Master however, nevertheless, and notwithstanding to sound more natural in writing.</p>
             </div>
             <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/15 transition-colors cursor-pointer group">
-              <div className="flex justify-between items-start mb-2">
-                <span className="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-blue-400 text-primary">Challenge</span>
-                <Target className="h-4 w-4 opacity-60" />
-              </div>
               <h4 className="font-bold text-lg group-hover:underline underline-offset-4">The Job Interview</h4>
               <p className="text-sm text-white/80 line-clamp-2">Practice speaking sentences commonly used during professional interviews.</p>
             </div>
