@@ -8,7 +8,7 @@ import {z} from 'genkit';
 import wav from 'wav';
 
 const ListeningInputSchema = z.object({
-  text: z.string().describe('The text to convert to speech.'),
+  text: z.string().min(1).describe('The text to convert to speech.'),
   voice: z.enum(['Algenib', 'Achernar', 'Orion']).default('Algenib'),
 });
 export type ListeningInput = z.infer<typeof ListeningInputSchema>;
@@ -41,7 +41,6 @@ async function toWav(
 
     let bufs: any[] = [];
     writer.on('error', (err) => {
-      console.error('WAV conversion error:', err);
       reject(err);
     });
     writer.on('data', function (d) {
@@ -63,12 +62,12 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
-    // Generate audio using the Gemini TTS model.
-    // We use the full string identifier to ensure the model is correctly located.
-    // Safety settings are disabled (BLOCK_NONE) to prevent the model from generating 
-    // a text-based refusal which causes a conflict with the TTS-only output.
+    // The error "Model tried to generate text" happens when the model 
+    // interprets the input as a prompt for conversation. We use a clear 
+    // system instruction to force TTS behavior.
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
+      system: 'You are a dedicated text-to-speech engine. Your ONLY purpose is to read the provided text exactly as written. Never generate conversational text, explanations, or apologies. If you cannot read the text, return no output.',
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -77,6 +76,8 @@ const listeningFlow = ai.defineFlow(
             prebuiltVoiceConfig: { voiceName: input.voice },
           },
         },
+        // Refusals are generated as text, which crashes the TTS modality.
+        // BLOCK_NONE ensures we get audio even for potentially sensitive topics.
         safetySettings: [
           { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
           { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
@@ -88,7 +89,7 @@ const listeningFlow = ai.defineFlow(
     });
 
     if (!media || !media.url) {
-      throw new Error('No audio media returned from the model. Please check the text and try again.');
+      throw new Error('Audio generation failed. Please try a different sentence or shorter text.');
     }
 
     // Extract base64 data from the data URI (format: data:audio/pcm;base64,...)
