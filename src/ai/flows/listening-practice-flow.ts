@@ -3,7 +3,7 @@
  * @fileOverview A Genkit flow for generating English audio for listening practice.
  */
 
-import {ai, googleAIPlugin} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 
@@ -62,11 +62,12 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
-    // Generate audio using the Gemini TTS model.
-    // We use the most direct configuration to minimize Internal Server Errors (500)
-    // which can be triggered by complex system instructions or strict safety settings in the preview model.
+    // Generate audio using the specialized Gemini TTS model.
+    // We use the absolute string identifier to ensure the model is found.
+    // We avoid system instructions and complex prompts to prevent the model 
+    // from generating text, which causes an INVALID_ARGUMENT error in TTS-only mode.
     const { media } = await ai.generate({
-      model: googleAIPlugin.model('gemini-2.5-flash-preview-tts'),
+      model: 'googleai/gemini-2.5-flash-preview-tts',
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -79,7 +80,7 @@ const listeningFlow = ai.defineFlow(
     });
 
     if (!media || !media.url) {
-      throw new Error('Audio generation failed. The service might be temporarily busy. Please try again with a shorter sentence.');
+      throw new Error('Audio generation failed. Please try again with a different sentence.');
     }
 
     // Extract base64 data from the data URI (format: data:audio/pcm;base64,...)
