@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -16,7 +15,8 @@ import {
   Headphones,
   FileText,
   ScanText,
-  Lightbulb
+  Lightbulb,
+  Sparkles
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"

@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -19,7 +18,8 @@ import {
   FileText,
   ScanText,
   Lightbulb,
-  ArrowRight
+  ArrowRight,
+  Sparkles
 } from "lucide-react"
 import {
   ChartContainer,
@@ -58,6 +58,7 @@ const practiceTools = [
   { title: "Idioms", desc: "Learn expressions", icon: Lightbulb, href: "/practice/idioms", color: "text-cyan-500", bg: "bg-cyan-50" },
   { title: "Vocabulary", desc: "Word bank builder", icon: BookOpen, href: "/vocabulary", color: "text-indigo-500", bg: "bg-indigo-50" },
   { title: "Quizzes", desc: "Test your skills", icon: Trophy, href: "/quizzes", color: "text-pink-500", bg: "bg-pink-50" },
+  { title: "Sentence Builder", desc: "Construct perfect grammar", icon: Sparkles, href: "/practice/grammar", color: "text-violet-500", bg: "bg-violet-50" },
 ]
 
 export default function DashboardPage() {
