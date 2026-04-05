@@ -11,7 +11,6 @@ import {
   Trophy, 
   Settings, 
   LogOut,
-  BrainCircuit,
   GraduationCap
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -45,7 +44,7 @@ export function DashboardSidebar() {
           <div className="bg-primary rounded-lg p-1.5">
             <GraduationCap className="h-6 w-6 text-primary-foreground" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-primary font-headline">Fluent Tutor</span>
+          <span className="text-xl font-bold tracking-tight text-primary font-headline">Rakshan AI Tutor</span>
         </div>
       </SidebarHeader>
       <SidebarContent className="px-2 py-4">

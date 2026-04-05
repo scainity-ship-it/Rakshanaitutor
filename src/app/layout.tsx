@@ -3,7 +3,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Fluent Tutor AI - Your Personal English Assistant',
+  title: 'Rakshan AI Tutor - Your Personal English Assistant',
   description: 'Improve your English skills with AI-powered voice practice, grammar correction, and interactive quizzes.',
 };
 

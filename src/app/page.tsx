@@ -16,7 +16,7 @@ export default function Home() {
           <div className="bg-primary rounded-lg p-1">
             <PencilLine className="h-6 w-6 text-white" />
           </div>
-          <span className="text-xl font-bold text-primary font-headline">Fluent Tutor AI</span>
+          <span className="text-xl font-bold text-primary font-headline">Rakshan AI Tutor</span>
         </div>
         <nav className="hidden md:flex items-center gap-8">
           <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Features</Link>
@@ -155,7 +155,7 @@ export default function Home() {
             <div className="relative z-10 p-12 lg:p-20 text-center space-y-8">
               <h2 className="text-4xl lg:text-6xl font-bold text-white font-headline">Ready to speak with confidence?</h2>
               <p className="text-primary-foreground/80 text-lg max-w-2xl mx-auto">
-                Join thousands of students at St. Joseph's College and beyond who are using Fluent Tutor AI to master English.
+                Join thousands of students who are using Rakshan AI Tutor to master English.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                 <Button size="lg" variant="secondary" className="rounded-full px-12 h-14 font-bold text-lg" asChild>
@@ -177,7 +177,7 @@ export default function Home() {
               <div className="bg-primary rounded-lg p-1">
                 <PencilLine className="h-5 w-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-primary">Fluent Tutor AI</span>
+              <span className="text-xl font-bold text-primary">Rakshan AI Tutor</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Designed by B. Rakshan, Grade 11D.<br />
@@ -212,7 +212,7 @@ export default function Home() {
           </div>
         </div>
         <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-border/50 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Fluent Tutor AI. All rights reserved. Built with Firebase and Genkit.
+          © {new Date().getFullYear()} Rakshan AI Tutor. All rights reserved. Built with Firebase and Genkit.
         </div>
       </footer>
     </div>

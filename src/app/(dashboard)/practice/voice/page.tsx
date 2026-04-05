@@ -120,7 +120,7 @@ export default function VoicePracticePage() {
                   {isRecording ? "Listening..." : isAnalyzing ? "AI is analyzing your voice..." : "Tap to record"}
                 </p>
                 <p className="text-sm text-muted-foreground max-w-[280px] mx-auto">
-                  {isRecording ? "Speak clearly at a natural pace." : "Fluent Tutor AI will grade your fluency."}
+                  {isRecording ? "Speak clearly at a natural pace." : "Rakshan AI Tutor will grade your fluency."}
                 </p>
               </div>
             </CardContent>

@@ -123,7 +123,7 @@ export default function GrammarPage() {
               <div>
                 <p className="font-bold text-lg">Results will appear here</p>
                 <p className="text-sm max-w-xs mx-auto text-muted-foreground leading-relaxed">
-                  Once you submit your text, Fluent Tutor AI will show you the corrected version and detailed suggestions.
+                  Once you submit your text, Rakshan AI Tutor will show you the corrected version and detailed suggestions.
                 </p>
               </div>
             </div>
