@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-student",
+      "description": "A happy student learning English with a laptop and headphones",
+      "imageUrl": "https://picsum.photos/seed/fluent-hero/1200/800",
+      "imageHint": "student learning"
+    },
+    {
+      "id": "feature-grammar",
+      "description": "Digital text being corrected for grammar",
+      "imageUrl": "https://picsum.photos/seed/grammar-ai/600/400",
+      "imageHint": "writing correction"
+    },
+    {
+      "id": "feature-voice",
+      "description": "Sound waves representing voice practice",
+      "imageUrl": "https://picsum.photos/seed/voice-ai/600/400",
+      "imageHint": "audio wave"
+    }
+  ]
 }
