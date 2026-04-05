@@ -1,11 +1,9 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow for generating English audio for listening practice.
  */
 
-import {ai} from '@/ai/genkit';
-import {googleAI} from '@genkit-ai/google-genai';
+import {ai, googleAIPlugin} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 
@@ -37,7 +35,7 @@ async function toWav(
       bitDepth: sampleWidth * 8,
     });
 
-    let bufs = [] as any[];
+    let bufs: any[] = [];
     writer.on('error', reject);
     writer.on('data', function (d) {
       bufs.push(d);
@@ -59,7 +57,7 @@ const listeningFlow = ai.defineFlow(
   },
   async input => {
     const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-preview-tts',
+      model: googleAIPlugin.model('gemini-2.5-flash-preview-tts'),
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
@@ -71,15 +69,15 @@ const listeningFlow = ai.defineFlow(
       prompt: input.text,
     });
 
-    if (!media) {
+    if (!media || !media.url) {
       throw new Error('No audio media returned from the model.');
     }
 
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
+    // Extract base64 data from the data URI (data:audio/pcm;base64,...)
+    const base64Data = media.url.split(',')[1] || media.url;
+    const audioBuffer = Buffer.from(base64Data, 'base64');
 
+    // Convert raw PCM to WAV format
     const wavBase64 = await toWav(audioBuffer);
 
     return {

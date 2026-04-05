@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -25,10 +24,12 @@ export default function ListeningPage() {
   const handleGenerate = async () => {
     if (!text.trim()) return
     setIsGenerating(true)
+    setResult(null)
     try {
       const res = await generateListeningAudio({ text, voice })
       setResult(res)
     } catch (err) {
+      console.error(err)
       toast({
         variant: "destructive",
         title: "Audio Generation Error",
@@ -72,10 +73,11 @@ export default function ListeningPage() {
               className="w-full min-h-[200px] rounded-3xl bg-muted/20 border-border/50 text-lg leading-relaxed resize-none p-6 outline-none focus:ring-2 focus:ring-primary/20"
               value={text}
               onChange={(e) => setText(e.target.value)}
+              disabled={isGenerating}
             />
           </CardContent>
           <CardFooter className="bg-muted/30 p-6 flex justify-between gap-4">
-            <Button variant="ghost" className="rounded-full" onClick={() => setResult(null)}>
+            <Button variant="ghost" className="rounded-full" onClick={() => { setText(""); setResult(null); }} disabled={isGenerating}>
               <RotateCcw className="h-4 w-4 mr-2" /> Reset
             </Button>
             <Button 
@@ -83,7 +85,15 @@ export default function ListeningPage() {
               onClick={handleGenerate}
               disabled={isGenerating || !text.trim()}
             >
-              {isGenerating ? "Generating..." : "Generate Audio"} <Sparkles className="ml-2 h-4 w-4" />
+              {isGenerating ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Synthesizing...
+                </>
+              ) : (
+                <>
+                  Generate Audio <Sparkles className="ml-2 h-4 w-4" />
+                </>
+              )}
             </Button>
           </CardFooter>
         </Card>
@@ -108,6 +118,7 @@ export default function ListeningPage() {
               <div className="text-center space-y-4">
                 <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
                 <p className="font-bold text-lg">Synthesizing Voice...</p>
+                <p className="text-sm text-muted-foreground">Converting your text to high-quality speech.</p>
               </div>
             </Card>
           )}
@@ -122,16 +133,21 @@ export default function ListeningPage() {
               </CardHeader>
               <CardContent className="p-10 flex flex-col items-center gap-8">
                 <div className="w-full bg-muted/30 p-8 rounded-[2rem] border-2 border-primary/10">
-                   <audio controls className="w-full h-14" autoPlay>
+                   <audio controls className="w-full h-14 shadow-sm rounded-full">
                      <source src={result.audioDataUri} type="audio/wav" />
                      Your browser does not support the audio element.
                    </audio>
                 </div>
                 <div className="space-y-4 text-center">
-                  <p className="text-sm text-muted-foreground italic">"Listen to how the AI pronounces connectors and transitions."</p>
-                  <Button variant="outline" className="rounded-full gap-2 border-primary/20" onClick={() => setResult(null)}>
-                    <RotateCcw className="h-4 w-4" /> Try different text
-                  </Button>
+                  <p className="text-sm text-muted-foreground italic">"Focus on the rhythm and natural pauses in the speech."</p>
+                  <div className="flex gap-2 justify-center">
+                    <Button variant="outline" className="rounded-full gap-2 border-primary/20" onClick={handleGenerate}>
+                      <RotateCcw className="h-4 w-4" /> Regenerate
+                    </Button>
+                    <Button variant="ghost" className="rounded-full gap-2" onClick={() => setResult(null)}>
+                      Close Player
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
