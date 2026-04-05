@@ -1,19 +1,25 @@
+
 "use client"
 
+import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
+import { Button } from "@/components/ui/button"
 import { 
   Trophy, 
   Target, 
   Flame, 
   BookOpen, 
   TrendingUp,
-  Clock,
-  CheckCircle2,
-  Calendar,
   Mic,
   PencilLine,
-  Loader2
+  Loader2,
+  Languages,
+  Headphones,
+  FileText,
+  ScanText,
+  Lightbulb,
+  ArrowRight
 } from "lucide-react"
 import {
   ChartContainer,
@@ -40,40 +46,29 @@ const chartConfig = {
     label: "Lessons Completed",
     color: "hsl(var(--primary))",
   },
-  score: {
-    label: "Quiz Score",
-    color: "hsl(var(--accent))",
-  }
 } satisfies ChartConfig
+
+const practiceTools = [
+  { title: "Voice Practice", desc: "Speak and get feedback", icon: Mic, href: "/practice/voice", color: "text-blue-500", bg: "bg-blue-50" },
+  { title: "Grammar Tool", desc: "Correct your writing", icon: PencilLine, href: "/practice/grammar", color: "text-purple-500", bg: "bg-purple-50" },
+  { title: "AI Translator", desc: "Multilingual translation", icon: Languages, href: "/practice/translator", color: "text-orange-500", bg: "bg-orange-50" },
+  { title: "Listening", desc: "AI voice comprehension", icon: Headphones, href: "/practice/listening", color: "text-emerald-500", bg: "bg-emerald-50" },
+  { title: "Writing Assistant", desc: "Guided essay writing", icon: FileText, href: "/practice/writing", color: "text-amber-500", bg: "bg-amber-50" },
+  { title: "Reading", desc: "Content analysis", icon: ScanText, href: "/practice/reading", color: "text-rose-500", bg: "bg-rose-50" },
+  { title: "Idioms", desc: "Learn expressions", icon: Lightbulb, href: "/practice/idioms", color: "text-cyan-500", bg: "bg-cyan-50" },
+  { title: "Vocabulary", desc: "Word bank builder", icon: BookOpen, href: "/vocabulary", color: "text-indigo-500", bg: "bg-indigo-50" },
+  { title: "Quizzes", desc: "Test your skills", icon: Trophy, href: "/quizzes", color: "text-pink-500", bg: "bg-pink-50" },
+]
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser()
   const db = useFirestore()
 
-  // Fetch recent activities
   const quizQuery = useMemoFirebase(() => {
     if (!user) return null
     return query(collection(db, "users", user.uid, "quizAttempts"), orderBy("startTime", "desc"), limit(3))
   }, [db, user])
   const { data: recentQuizzes } = useCollection(quizQuery)
-
-  const voiceQuery = useMemoFirebase(() => {
-    if (!user) return null
-    return query(collection(db, "users", user.uid, "voicePracticeSessions"), orderBy("practiceDate", "desc"), limit(3))
-  }, [db, user])
-  const { data: recentVoice } = useCollection(voiceQuery)
-
-  const grammarQuery = useMemoFirebase(() => {
-    if (!user) return null
-    return query(collection(db, "users", user.uid, "grammarCorrectionSessions"), orderBy("correctionDate", "desc"), limit(3))
-  }, [db, user])
-  const { data: recentGrammar } = useCollection(grammarQuery)
-
-  const recentActivity = [
-    ...(recentQuizzes?.map(q => ({ title: "Grammar Quiz", type: "Quiz", score: `${q.score}%`, date: new Date(q.startTime).toLocaleDateString(), icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" })) || []),
-    ...(recentVoice?.map(v => ({ title: v.promptText.substring(0, 20) + "...", type: "Voice", score: `${v.overallScore}%`, date: new Date(v.practiceDate).toLocaleDateString(), icon: Mic, color: "text-blue-500", bg: "bg-blue-50" })) || []),
-    ...(recentGrammar?.map(g => ({ title: "Grammar Tool", type: "Correction", score: "Checked", date: new Date(g.correctionDate).toLocaleDateString(), icon: PencilLine, color: "text-emerald-500", bg: "bg-emerald-50" })) || []),
-  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5)
 
   if (isUserLoading) {
     return (
@@ -84,10 +79,10 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight">Welcome back{user?.displayName ? `, ${user.displayName}` : ''}! 👋</h1>
-        <p className="text-muted-foreground">You're making great progress in your English journey.</p>
+        <h1 className="text-3xl font-bold font-headline tracking-tight">Hi{user?.displayName ? `, ${user.displayName}` : ''}! 👋</h1>
+        <p className="text-muted-foreground">Ready to continue your English adventure?</p>
       </div>
 
       {/* Stats Overview */}
@@ -96,9 +91,9 @@ export default function DashboardPage() {
           { label: "Current Level", value: "Intermediate", icon: Target, color: "text-blue-500", bg: "bg-blue-50" },
           { label: "Learning Streak", value: "5 Days", icon: Flame, color: "text-orange-500", bg: "bg-orange-50" },
           { label: "Vocabulary", value: "1,240 Words", icon: BookOpen, color: "text-emerald-500", bg: "bg-emerald-50" },
-          { label: "Quizzes Taken", value: recentQuizzes?.length || 0, icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" },
+          { label: "Quizzes", value: recentQuizzes?.length || 0, icon: Trophy, color: "text-amber-500", bg: "bg-amber-50" },
         ].map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-shadow duration-300">
+          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-shadow duration-300 rounded-3xl">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
@@ -114,19 +109,38 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      {/* Practice Grid */}
+      <div className="space-y-4">
+        <h2 className="text-xl font-bold font-headline">Practice Tools</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {practiceTools.map((tool, i) => (
+            <Link href={tool.href} key={i}>
+              <Card className="border-none shadow-sm hover:shadow-lg transition-all duration-300 rounded-[2rem] group h-full">
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className={`${tool.bg} ${tool.color} p-4 rounded-3xl group-hover:scale-110 transition-transform`}>
+                    <tool.icon className="h-6 w-6" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-lg">{tool.title}</h3>
+                    <p className="text-sm text-muted-foreground">{tool.desc}</p>
+                  </div>
+                  <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Progress Chart */}
-        <Card className="lg:col-span-2 border-none shadow-sm">
+        <Card className="lg:col-span-2 border-none shadow-sm rounded-[2rem]">
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="font-headline">Activity Overview</CardTitle>
-                <CardDescription>Your weekly learning engagement</CardDescription>
-              </div>
-            </div>
+            <CardTitle className="font-headline">Activity Overview</CardTitle>
+            <CardDescription>Your weekly learning engagement</CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
-            <ChartContainer config={chartConfig} className="h-[300px] w-full">
+            <ChartContainer config={chartConfig} className="h-[250px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weeklyProgressData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -150,7 +164,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Level Up Progress */}
-        <Card className="border-none shadow-sm flex flex-col">
+        <Card className="border-none shadow-sm flex flex-col rounded-[2rem] bg-accent/10">
           <CardHeader>
             <CardTitle className="font-headline">Next Milestone</CardTitle>
             <CardDescription>Reach Upper Intermediate</CardDescription>
@@ -163,61 +177,9 @@ export default function DashboardPage() {
               </div>
               <Progress value={78} className="h-3" />
             </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Recent Exercises */}
-        <Card className="border-none shadow-sm overflow-hidden">
-          <CardHeader className="bg-white">
-            <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">Recent Activity</CardTitle>
-              <TrendingUp className="h-4 w-4 text-primary" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="divide-y divide-border/50">
-              {recentActivity.length > 0 ? recentActivity.map((item, i) => (
-                <div key={i} className="flex items-center gap-4 p-5 hover:bg-muted/30 transition-colors">
-                  <div className={`${item.bg} ${item.color} p-2.5 rounded-xl`}>
-                    <item.icon className="h-5 w-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-bold truncate">{item.title}</p>
-                    <p className="text-xs text-muted-foreground">{item.type} • {item.date}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-primary">{item.score}</p>
-                  </div>
-                </div>
-              )) : (
-                <div className="p-12 text-center text-muted-foreground">
-                  No recent activities found. Start practicing!
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Daily Recommendations */}
-        <Card className="border-none shadow-sm bg-primary text-white overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-accent/20 rounded-full -mr-10 -mt-10 blur-2xl"></div>
-          <CardHeader>
-            <CardTitle className="font-headline text-white flex items-center gap-2">
-              <Calendar className="h-5 w-5" /> Recommended for You
-            </CardTitle>
-            <CardDescription className="text-white/70">Based on your learning history</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 relative z-10">
-            <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/15 transition-colors cursor-pointer group">
-              <h4 className="font-bold text-lg group-hover:underline underline-offset-4">Advanced Connectors</h4>
-              <p className="text-sm text-white/80 line-clamp-2">Master however, nevertheless, and notwithstanding to sound more natural in writing.</p>
-            </div>
-            <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/15 transition-colors cursor-pointer group">
-              <h4 className="font-bold text-lg group-hover:underline underline-offset-4">The Job Interview</h4>
-              <p className="text-sm text-white/80 line-clamp-2">Practice speaking sentences commonly used during professional interviews.</p>
-            </div>
+            <Button className="w-full rounded-full gap-2">
+              Continue Learning <ArrowRight className="h-4 w-4" />
+            </Button>
           </CardContent>
         </Card>
       </div>

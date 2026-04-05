@@ -1,5 +1,8 @@
+
 import { config } from 'dotenv';
 config();
 
 import '@/ai/flows/grammar-correction-flow.ts';
 import '@/ai/flows/voice-practice-feedback-flow.ts';
+import '@/ai/flows/translation-flow.ts';
+import '@/ai/flows/listening-practice-flow.ts';

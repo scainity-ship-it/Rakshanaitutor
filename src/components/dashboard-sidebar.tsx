@@ -11,7 +11,12 @@ import {
   Trophy, 
   Settings, 
   LogOut,
-  GraduationCap
+  GraduationCap,
+  Languages,
+  Headphones,
+  FileText,
+  ScanText,
+  Lightbulb
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -31,6 +36,11 @@ const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { title: "Voice Practice", icon: Mic, href: "/practice/voice" },
   { title: "Grammar Tool", icon: PencilLine, href: "/practice/grammar" },
+  { title: "AI Translator", icon: Languages, href: "/practice/translator" },
+  { title: "Listening", icon: Headphones, href: "/practice/listening" },
+  { title: "Writing Assistant", icon: FileText, href: "/practice/writing" },
+  { title: "Reading", icon: ScanText, href: "/practice/reading" },
+  { title: "Idioms & Phrases", icon: Lightbulb, href: "/practice/idioms" },
   { title: "Vocabulary", icon: BookOpen, href: "/vocabulary" },
   { title: "Quizzes", icon: Trophy, href: "/quizzes" },
 ]
@@ -61,7 +71,7 @@ export function DashboardSidebar() {
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.title}>
                 <Link href={item.href} className="flex items-center gap-3 py-6">
-                  <item.icon className="h-5 w-5" />
+                  <item.icon className={cn("h-5 w-5", pathname === item.href ? "text-primary" : "text-muted-foreground")} />
                   <span className="text-sm font-medium">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
@@ -81,7 +91,7 @@ export function DashboardSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Button variant="ghost" onClick={handleSignOut} className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive">
+            <Button variant="ghost" onClick={handleSignOut} className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive p-2">
               <LogOut className="h-5 w-5" />
               <span>Sign Out</span>
             </Button>
