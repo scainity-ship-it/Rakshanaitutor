@@ -63,11 +63,11 @@ const listeningFlow = ai.defineFlow(
   },
   async input => {
     // Generate audio using the specialized Gemini TTS model.
-    // We use the absolute string identifier to ensure the model is found.
-    // We avoid system instructions and complex prompts to prevent the model 
-    // from generating text, which causes an INVALID_ARGUMENT error in TTS-only mode.
+    // We avoid ai.definePrompt here because TTS models are not conversational
+    // and meta-instructions (like "Speak this:") cause text generation errors.
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
+      // Pass ONLY the raw text to be spoken as the prompt.
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -76,6 +76,16 @@ const listeningFlow = ai.defineFlow(
             prebuiltVoiceConfig: { voiceName: input.voice },
           },
         },
+        // Safety settings are set to BLOCK_NONE to prevent the model from 
+        // generating a text refusal (e.g., "I can't say that") which triggers 
+        // an INVALID_ARGUMENT error in TTS-only mode.
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
+        ],
       },
     });
 
