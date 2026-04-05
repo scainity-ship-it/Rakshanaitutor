@@ -1,6 +1,7 @@
 'use server';
 /**
  * @fileOverview A Genkit flow for generating English audio for listening practice.
+ * Includes a flow for generating random English passages for dictation.
  */
 
 import {ai} from '@/ai/genkit';
@@ -18,13 +19,27 @@ const ListeningOutputSchema = z.object({
 });
 export type ListeningOutput = z.infer<typeof ListeningOutputSchema>;
 
+const RandomPassageInputSchema = z.object({
+  difficulty: z.enum(['beginner', 'intermediate', 'advanced']).default('intermediate'),
+});
+export type RandomPassageInput = z.infer<typeof RandomPassageInputSchema>;
+
+const RandomPassageOutputSchema = z.object({
+  text: z.string().describe('A random English passage for listening practice.'),
+  topic: z.string().describe('The topic of the passage.'),
+});
+export type RandomPassageOutput = z.infer<typeof RandomPassageOutputSchema>;
+
 export async function generateListeningAudio(input: ListeningInput): Promise<ListeningOutput> {
   return listeningFlow(input);
 }
 
+export async function generateRandomPassage(input: RandomPassageInput): Promise<RandomPassageOutput> {
+  return randomPassageFlow(input);
+}
+
 /**
  * Converts raw PCM audio data to WAV format.
- * Gemini TTS returns 24kHz, 16-bit (2 bytes), mono (1 channel) PCM.
  */
 async function toWav(
   pcmData: Buffer,
@@ -55,6 +70,29 @@ async function toWav(
   });
 }
 
+const randomPassagePrompt = ai.definePrompt({
+  name: 'randomPassagePrompt',
+  input: {schema: RandomPassageInputSchema},
+  output: {schema: RandomPassageOutputSchema},
+  prompt: `Generate a random, interesting English passage for a listening dictation exercise.
+Difficulty: {{{difficulty}}}
+The passage should be approximately 100-150 words long (about 1 minute of speech).
+Topics could include science, history, technology, daily life, or travel.
+Ensure the language matches the requested difficulty level.`,
+});
+
+const randomPassageFlow = ai.defineFlow(
+  {
+    name: 'randomPassageFlow',
+    inputSchema: RandomPassageInputSchema,
+    outputSchema: RandomPassageOutputSchema,
+  },
+  async input => {
+    const {output} = await randomPassagePrompt(input);
+    return output!;
+  }
+);
+
 const listeningFlow = ai.defineFlow(
   {
     name: 'listeningFlow',
@@ -62,12 +100,8 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
-    // Generate audio using the specialized Gemini TTS model.
-    // We avoid ai.definePrompt here because TTS models are not conversational
-    // and meta-instructions (like "Speak this:") cause text generation errors.
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
-      // Pass ONLY the raw text to be spoken as the prompt.
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -76,9 +110,6 @@ const listeningFlow = ai.defineFlow(
             prebuiltVoiceConfig: { voiceName: input.voice },
           },
         },
-        // Safety settings are set to BLOCK_NONE to prevent the model from 
-        // generating a text refusal (e.g., "I can't say that") which triggers 
-        // an INVALID_ARGUMENT error in TTS-only mode.
         safetySettings: [
           { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
           { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
@@ -90,14 +121,11 @@ const listeningFlow = ai.defineFlow(
     });
 
     if (!media || !media.url) {
-      throw new Error('Audio generation failed. Please try again with a different sentence.');
+      throw new Error('Audio generation failed.');
     }
 
-    // Extract base64 data from the data URI (format: data:audio/pcm;base64,...)
     const base64Data = media.url.includes(',') ? media.url.split(',')[1] : media.url;
     const audioBuffer = Buffer.from(base64Data, 'base64');
-
-    // Convert raw PCM to WAV format for browser compatibility
     const wavBase64 = await toWav(audioBuffer);
 
     return {
