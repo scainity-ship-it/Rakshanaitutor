@@ -130,7 +130,7 @@ export default function DashboardPage() {
       <div className="flex items-center justify-center h-[70vh]">
         <div className="text-center space-y-4">
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground font-medium">Syncing your progress...</p>
+          <p className="text-muted-foreground font-medium">Syncing your Rakshan AI Tutor profile...</p>
         </div>
       </div>
     )
@@ -139,14 +139,14 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Hi{user?.displayName ? `, ${user.displayName}` : ''}! 👋</h1>
-        <p className="text-muted-foreground">Your real-time progress is synchronized across all devices.</p>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor Dashboard</h1>
+        <p className="text-muted-foreground">Welcome back, {user?.displayName || 'Student'}! Your English learning journey is progressing.</p>
       </div>
 
       {/* Stats Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="Current Rank" value={stats.level} icon={Target} color="text-blue-500" bg="bg-blue-50" />
-        <StatCard label="Total Activities" value={stats.totalActivity} icon={Flame} color="text-orange-500" bg="bg-orange-50" />
+        <StatCard label="Total Activity" value={stats.totalActivity} icon={Flame} color="text-orange-500" bg="bg-orange-50" />
         <StatCard label="Vocabulary" value={`${stats.masteredCount} Words`} icon={BookOpen} color="text-emerald-500" bg="bg-emerald-50" />
         <StatCard label="Quizzes Done" value={stats.quizCount} icon={Trophy} color="text-amber-500" bg="bg-amber-50" />
       </div>
@@ -154,8 +154,8 @@ export default function DashboardPage() {
       {/* Practice Grid */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold font-headline">Language Toolkit</h2>
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest bg-muted px-3 py-1 rounded-full">10 Tools Available</span>
+          <h2 className="text-xl font-bold font-headline">Rakshan AI Toolkit</h2>
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest bg-muted px-3 py-1 rounded-full">10 Practice Tools</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {practiceTools.map((tool, i) => (
@@ -181,8 +181,8 @@ export default function DashboardPage() {
         {/* Progress Chart */}
         <Card className="lg:col-span-2 border-none shadow-sm rounded-[2rem] overflow-hidden">
           <CardHeader className="bg-white">
-            <CardTitle className="font-headline text-lg">Weekly Activity</CardTitle>
-            <CardDescription>Daily engagement across all practice tools</CardDescription>
+            <CardTitle className="font-headline text-lg">Weekly Engagement</CardTitle>
+            <CardDescription>Activity logs across Rakshan AI Tutor</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 px-6 pb-6">
             <ChartContainer config={chartConfig} className="h-[250px] w-full">
@@ -212,7 +212,7 @@ export default function DashboardPage() {
         <Card className="border-none shadow-sm flex flex-col rounded-[2.5rem] bg-primary text-white overflow-hidden">
           <CardHeader>
             <CardTitle className="font-headline text-white/90">Vocabulary Mastery</CardTitle>
-            <CardDescription className="text-white/60">Your progress through {COMMON_VOCABULARY.length} key words</CardDescription>
+            <CardDescription className="text-white/60">Tracking your 1,000 word syllabus</CardDescription>
           </CardHeader>
           <CardContent className="space-y-8 flex-1 flex flex-col justify-center p-8">
             <div className="text-center space-y-2">
@@ -222,12 +222,12 @@ export default function DashboardPage() {
             <div className="space-y-2">
               <Progress value={stats.vocabPercentage} className="h-3 bg-white/20" />
               <div className="flex justify-between text-xs font-bold text-white/80">
-                <span>{stats.masteredCount} Words Learned</span>
-                <span>{COMMON_VOCABULARY.length - stats.masteredCount} To Go</span>
+                <span>{stats.masteredCount} Words Mastered</span>
+                <span>{COMMON_VOCABULARY.length - stats.masteredCount} Left</span>
               </div>
             </div>
             <Button variant="secondary" className="w-full rounded-full h-12 font-bold shadow-lg" asChild>
-              <Link href="/vocabulary">Continue Building <ArrowRight className="h-4 w-4 ml-2" /></Link>
+              <Link href="/vocabulary">Learn More Words <ArrowRight className="h-4 w-4 ml-2" /></Link>
             </Button>
           </CardContent>
         </Card>

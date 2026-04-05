@@ -33,7 +33,6 @@ export default function VocabularyPage() {
   const [search, setSearch] = useState("")
   const [activeTab, setActiveTab] = useState<string>("beginner")
 
-  // Fetch user's mastered words from Firestore
   const masteredQuery = useMemoFirebase(() => {
     if (!user) return null
     return query(collection(db, "users", user.uid, "vocabulary"))
@@ -61,7 +60,6 @@ export default function VocabularyPage() {
     const docRef = doc(db, "users", user.uid, "vocabulary", docId)
 
     if (isMastered) {
-      // Logic for unmastering would go here, but for MVP we usually just update level
       setDocumentNonBlocking(docRef, {
         masteryLevel: 0,
         lastReviewedDate: Timestamp.now().toDate().toISOString()
@@ -87,13 +85,12 @@ export default function VocabularyPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
-      {/* Header & Stats */}
       <div className="flex flex-col lg:flex-row justify-between items-start gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold font-headline tracking-tight text-primary flex items-center gap-2">
-            <BookOpen className="h-8 w-8" /> Vocabulary Master
+            <BookOpen className="h-8 w-8" /> Rakshan AI Tutor - Vocabulary Master
           </h1>
-          <p className="text-muted-foreground">Master {stats.total} essential English words across three difficulty levels.</p>
+          <p className="text-muted-foreground">Master {stats.total} essential English words with Rakshan AI.</p>
         </div>
 
         <Card className="w-full lg:max-w-md border-none shadow-lg rounded-[2rem] bg-primary text-white overflow-hidden">
@@ -103,12 +100,12 @@ export default function VocabularyPage() {
             </div>
             <div className="flex-1 space-y-2">
               <div className="flex justify-between text-sm font-bold">
-                <span>Overall Mastery</span>
+                <span>Mastery Progress</span>
                 <span>{stats.mastered} / {stats.total}</span>
               </div>
               <Progress value={stats.percentage} className="h-2 bg-white/20" />
               <p className="text-[10px] uppercase tracking-widest text-white/70 font-bold">
-                {stats.percentage}% complete • Level up to reach next rank
+                {stats.percentage}% complete on Rakshan AI syllabus
               </p>
             </div>
           </CardContent>
@@ -116,12 +113,11 @@ export default function VocabularyPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Left Sidebar: Controls */}
         <div className="space-y-6 lg:col-span-1">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search 1,000+ words..." 
+              placeholder="Search words..." 
               className="pl-12 h-14 rounded-2xl border-none shadow-sm bg-white"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -160,19 +156,14 @@ export default function VocabularyPage() {
               </div>
             </CardContent>
           </Card>
-
-          <Button className="w-full rounded-2xl h-14 gap-2 shadow-lg shadow-primary/20">
-            <Plus className="h-5 w-5" /> Add New Word
-          </Button>
         </div>
 
-        {/* Right Content: Word Grid */}
         <div className="lg:col-span-3">
           {filteredWords.length === 0 ? (
             <div className="h-[400px] flex flex-col items-center justify-center p-12 text-center space-y-4 opacity-50 border-2 border-dashed border-border rounded-[2.5rem] bg-white/30">
               <Search className="h-12 w-12 text-muted-foreground" />
-              <p className="text-xl font-bold">No words found</p>
-              <p className="text-sm text-muted-foreground">Try adjusting your search or difficulty level.</p>
+              <p className="text-xl font-bold">No words found in Rakshan AI</p>
+              <p className="text-sm text-muted-foreground">Try adjusting your filters.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

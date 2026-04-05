@@ -18,6 +18,12 @@ export default function DashboardLayout({
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <div className="flex-1 flex items-center gap-4">
+              <div className="flex items-center gap-2 mr-4 lg:flex hidden">
+                <div className="bg-primary rounded-lg p-1">
+                  <GraduationCap className="h-4 w-4 text-white" />
+                </div>
+                <span className="text-sm font-bold text-primary font-headline tracking-tight">Rakshan AI Tutor</span>
+              </div>
               <div className="relative max-w-sm hidden sm:block w-full">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input 

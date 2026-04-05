@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -43,7 +44,7 @@ export default function WritingAssistantPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Writing Assistant</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Writing Assistant</h1>
         <p className="text-muted-foreground">Improve your writing structure and style with AI coaching.</p>
       </div>
 
@@ -56,7 +57,7 @@ export default function WritingAssistantPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Writing Format</label>
+              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Format</label>
               <Select value={format} onValueChange={(v: any) => setFormat(v)}>
                 <SelectTrigger className="rounded-2xl border-border/50 bg-muted/20">
                   <SelectValue />
@@ -71,7 +72,7 @@ export default function WritingAssistantPage() {
             </div>
             <Textarea 
               className="w-full min-h-[250px] rounded-3xl bg-muted/20 border-border/50 text-lg leading-relaxed resize-none p-6 outline-none focus:ring-2 focus:ring-primary/20"
-              placeholder="Enter your topic, prompt, or draft here..."
+              placeholder="Enter your topic or draft for Rakshan AI..."
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
             />
@@ -85,7 +86,7 @@ export default function WritingAssistantPage() {
               onClick={handleAnalyze}
               disabled={isAnalyzing || !topic.trim()}
             >
-              {isAnalyzing ? "Analyzing..." : "Get AI Help"} <Sparkles className="ml-2 h-4 w-4" />
+              {isAnalyzing ? "Coaching..." : "Get Rakshan AI Help"} <Sparkles className="ml-2 h-4 w-4" />
             </Button>
           </CardFooter>
         </Card>
@@ -97,7 +98,7 @@ export default function WritingAssistantPage() {
                 <FileText className="h-12 w-12 text-muted-foreground" />
               </div>
               <div>
-                <p className="font-bold text-xl">Draft suggestions will appear here</p>
+                <p className="font-bold text-xl">Rakshan AI Coach</p>
                 <p className="text-sm max-w-xs mx-auto text-muted-foreground">
                   Choose a format and enter your text to see how Rakshan AI improves it.
                 </p>
@@ -109,7 +110,7 @@ export default function WritingAssistantPage() {
             <Card className="border-none shadow-sm rounded-[2.5rem] animate-pulse h-full min-h-[400px] flex items-center justify-center">
               <div className="text-center space-y-4">
                 <Sparkles className="h-12 w-12 text-primary animate-spin mx-auto" />
-                <p className="font-bold text-lg">AI Coach is drafting...</p>
+                <p className="font-bold text-lg">Rakshan AI is drafting...</p>
               </div>
             </Card>
           )}

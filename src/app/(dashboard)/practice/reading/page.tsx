@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -7,7 +8,6 @@ import { ScanText, Sparkles, RotateCcw, BookOpen, HelpCircle } from "lucide-reac
 import { analyzeReading, type ReadingOutput } from "@/ai/flows/reading-comprehension-flow"
 import { useToast } from "@/hooks/use-toast"
 import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 
 export default function ReadingPage() {
   const [passage, setPassage] = useState("")
@@ -35,7 +35,7 @@ export default function ReadingPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Reading Analysis</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Reading Analysis</h1>
         <p className="text-muted-foreground">Deepen your understanding of complex English texts with AI analysis.</p>
       </div>
 
@@ -45,7 +45,7 @@ export default function ReadingPage() {
             <CardTitle className="flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-primary" /> Reading Passage
             </CardTitle>
-            <CardDescription>Paste an article, paragraph, or essay to analyze.</CardDescription>
+            <CardDescription>Paste an article or essay for Rakshan AI to analyze.</CardDescription>
           </CardHeader>
           <CardContent>
             <Textarea 
@@ -64,7 +64,7 @@ export default function ReadingPage() {
               onClick={handleAnalyze}
               disabled={isAnalyzing || !passage.trim()}
             >
-              {isAnalyzing ? "Analyzing..." : "Analyze Passage"} <Sparkles className="ml-2 h-4 w-4" />
+              {isAnalyzing ? "Analyzing..." : "Analyze with AI"} <Sparkles className="ml-2 h-4 w-4" />
             </Button>
           </CardFooter>
         </Card>
@@ -76,9 +76,9 @@ export default function ReadingPage() {
                 <ScanText className="h-12 w-12 text-muted-foreground" />
               </div>
               <div>
-                <p className="font-bold text-xl">Analysis will appear here</p>
+                <p className="font-bold text-xl">Rakshan AI Results</p>
                 <p className="text-sm max-w-xs mx-auto text-muted-foreground">
-                  Get a summary, comprehension questions, and vocabulary definitions.
+                  Get a summary, comprehension questions, and vocabulary definitions instantly.
                 </p>
               </div>
             </div>
@@ -88,7 +88,7 @@ export default function ReadingPage() {
             <Card className="border-none shadow-sm rounded-[2.5rem] animate-pulse h-full min-h-[400px] flex items-center justify-center">
               <div className="text-center space-y-4">
                 <Sparkles className="h-12 w-12 text-primary animate-spin mx-auto" />
-                <p className="font-bold text-lg">AI is reading the text...</p>
+                <p className="font-bold text-lg">Rakshan AI is reading...</p>
               </div>
             </Card>
           )}

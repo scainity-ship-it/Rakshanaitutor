@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -34,7 +35,7 @@ export default function SentenceBuilderPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Sentence Builder</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Sentence Builder</h1>
         <p className="text-muted-foreground">Give us a few words, and we'll help you construct a perfect sentence.</p>
       </div>
 
@@ -44,7 +45,7 @@ export default function SentenceBuilderPage() {
             <CardTitle className="flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-primary" /> Input Words
             </CardTitle>
-            <CardDescription>Enter a few words separated by commas.</CardDescription>
+            <CardDescription>Enter a few words for Rakshan AI to connect.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Input 
@@ -78,7 +79,7 @@ export default function SentenceBuilderPage() {
                 <BrainCircuit className="h-12 w-12 text-muted-foreground" />
               </div>
               <div>
-                <p className="font-bold text-xl">Sentence result will appear here</p>
+                <p className="font-bold text-xl">Rakshan AI Result</p>
                 <p className="text-sm max-w-xs mx-auto text-muted-foreground">
                   Construct perfect grammar from just a few fragments.
                 </p>
@@ -90,7 +91,7 @@ export default function SentenceBuilderPage() {
             <Card className="border-none shadow-sm rounded-[2.5rem] animate-pulse h-full min-h-[350px] flex items-center justify-center">
               <div className="text-center space-y-4">
                 <Sparkles className="h-12 w-12 text-primary animate-spin mx-auto" />
-                <p className="font-bold text-lg">AI is thinking...</p>
+                <p className="font-bold text-lg">Rakshan AI is thinking...</p>
               </div>
             </Card>
           )}
@@ -111,7 +112,7 @@ export default function SentenceBuilderPage() {
               <Card className="border-none shadow-sm rounded-[2rem] bg-accent/5">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Lightbulb className="h-3 w-3" /> Explanation
+                    <Lightbulb className="h-3 w-3" /> Rakshan AI Explanation
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 pt-0">

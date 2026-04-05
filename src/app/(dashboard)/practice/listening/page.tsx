@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -15,7 +16,8 @@ import {
   AlertCircle,
   BrainCircuit,
   Lightbulb,
-  FileText
+  FileText,
+  ArrowRight
 } from "lucide-react"
 import { generateListeningAudio, generateRandomPassage, type RandomPassageOutput } from "@/ai/flows/listening-practice-flow"
 import { evaluateListening, type ListeningEvaluationOutput } from "@/ai/flows/listening-evaluation-flow"
@@ -50,11 +52,9 @@ export default function ListeningPage() {
     setAudioUrl(null)
 
     try {
-      // 1. Generate random passage
       const passageData = await generateRandomPassage({ difficulty })
       setPassage(passageData)
 
-      // 2. Generate audio for that passage
       const audioData = await generateListeningAudio({ 
         text: passageData.text, 
         voice 
@@ -102,7 +102,7 @@ export default function ListeningPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto pb-12">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Listening Dictation Challenge</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Listening Challenge</h1>
         <p className="text-muted-foreground">Improve your comprehension and writing by transcribing AI-generated native speech.</p>
       </div>
 
@@ -112,7 +112,7 @@ export default function ListeningPage() {
             <div className="mx-auto w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
               <Headphones className="h-10 w-10 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-headline">Ready for a Challenge?</CardTitle>
+            <CardTitle className="text-2xl font-headline">Ready for a Rakshan AI Challenge?</CardTitle>
             <CardDescription className="max-w-md mx-auto">
               We'll generate a random English passage (1-2 minutes). Listen carefully and type exactly what you hear.
             </CardDescription>
@@ -160,7 +160,7 @@ export default function ListeningPage() {
           <div className="text-center space-y-6">
             <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
             <div className="space-y-2">
-              <p className="font-bold text-xl">Creating your challenge...</p>
+              <p className="font-bold text-xl">Creating your Rakshan AI challenge...</p>
               <p className="text-sm text-muted-foreground">AI is writing a unique passage and generating native speech.</p>
             </div>
           </div>
@@ -187,7 +187,6 @@ export default function ListeningPage() {
               </div>
             </CardHeader>
             <CardContent className="p-8 space-y-8">
-              {/* Audio Section */}
               <div className="bg-muted/30 p-8 rounded-[2rem] border-2 border-primary/5 text-center space-y-4">
                 <audio key={audioUrl} controls className="w-full h-14 mx-auto rounded-full shadow-sm">
                   <source src={audioUrl!} type="audio/wav" />
@@ -196,8 +195,6 @@ export default function ListeningPage() {
                   Tip: You can replay the audio as many times as you need.
                 </p>
               </div>
-
-              {/* Transcription Area */}
               <div className="space-y-4">
                 <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-2">Your Transcription</label>
                 <Textarea 
@@ -231,7 +228,6 @@ export default function ListeningPage() {
       {state === 'result' && result && (
         <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Score Summary */}
             <Card className="lg:col-span-1 border-none shadow-xl bg-primary text-white rounded-[2.5rem] overflow-hidden">
               <CardContent className="p-10 flex flex-col items-center justify-center h-full space-y-6">
                 <div className="h-24 w-24 bg-white/20 rounded-full flex items-center justify-center border border-white/30 backdrop-blur-md">
@@ -250,12 +246,10 @@ export default function ListeningPage() {
                 </div>
               </CardContent>
             </Card>
-
-            {/* Recommendations */}
             <Card className="lg:col-span-2 border-none shadow-xl rounded-[2.5rem] bg-white">
               <CardHeader>
                 <CardTitle className="text-xl flex items-center gap-2">
-                  <Lightbulb className="h-6 w-6 text-amber-500" /> AI Recommendations
+                  <Lightbulb className="h-6 w-6 text-amber-500" /> Rakshan AI Recommendations
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-8 pt-0 space-y-6">
@@ -273,8 +267,6 @@ export default function ListeningPage() {
               </CardContent>
             </Card>
           </div>
-
-          {/* Comparison View */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Card className="border-none shadow-sm rounded-[2rem]">
               <CardHeader>
@@ -293,7 +285,6 @@ export default function ListeningPage() {
               </CardContent>
             </Card>
           </div>
-
           <div className="flex justify-center gap-4">
             <Button variant="outline" className="rounded-full px-8 h-12" onClick={() => setState('idle')}>
               <RotateCcw className="mr-2 h-4 w-4" /> Try Again
@@ -305,25 +296,5 @@ export default function ListeningPage() {
         </div>
       )}
     </div>
-  )
-}
-
-function ArrowRight(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
-    </svg>
   )
 }

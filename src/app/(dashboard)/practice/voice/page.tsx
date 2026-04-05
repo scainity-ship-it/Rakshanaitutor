@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useRef } from "react"
@@ -80,9 +81,9 @@ export default function VoicePracticePage() {
           id: sessionId,
           userId: user.uid,
           promptText: referenceText,
-          recordedAudioUrl: "local-blob", // In real app, upload to storage first
+          recordedAudioUrl: "local-blob",
           aiFeedback: response.pronunciationFeedback + "\n" + response.fluencyFeedback,
-          pronunciationScore: response.overallScore, // Simplified
+          pronunciationScore: response.overallScore,
           fluencyScore: response.overallScore,
           overallScore: response.overallScore,
           practiceDate: Timestamp.now().toDate().toISOString()
@@ -99,17 +100,16 @@ export default function VoicePracticePage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">AI Voice Practice</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Voice Practice</h1>
         <p className="text-muted-foreground">Speak the sentence below and receive instant feedback on your fluency and pronunciation.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        {/* Practice Card */}
         <div className="space-y-6">
           <Card className="border-none shadow-sm overflow-hidden bg-white/50 backdrop-blur-md rounded-[2.5rem]">
             <CardHeader className="p-10 pb-4">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-primary px-3 py-1 bg-primary/10 rounded-full">Practice Phrase</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-primary px-3 py-1 bg-primary/10 rounded-full">Voice Assignment</span>
               </div>
               <CardTitle className="text-2xl font-headline leading-relaxed text-center italic">
                 "{referenceText}"
@@ -135,10 +135,10 @@ export default function VoicePracticePage() {
 
               <div className="text-center space-y-2">
                 <p className="font-bold text-lg">
-                  {isRecording ? "Listening..." : isAnalyzing ? "AI is analyzing your voice..." : "Tap to record"}
+                  {isRecording ? "Rakshan AI is Listening..." : isAnalyzing ? "Rakshan AI is analyzing..." : "Tap to record"}
                 </p>
                 <p className="text-sm text-muted-foreground max-w-[280px] mx-auto">
-                  {isRecording ? "Speak clearly at a natural pace." : "Rakshan AI Tutor will grade your fluency."}
+                  {isRecording ? "Speak clearly at a natural pace." : "Rakshan AI will grade your fluency."}
                 </p>
               </div>
             </CardContent>
@@ -152,7 +152,6 @@ export default function VoicePracticePage() {
           )}
         </div>
 
-        {/* Feedback Area */}
         <div className="space-y-6">
           {!isAnalyzing && !result && (
             <div className="h-full flex flex-col items-center justify-center p-12 text-center space-y-4 opacity-50 border-2 border-dashed border-border rounded-[2.5rem] bg-white/30">
@@ -160,9 +159,9 @@ export default function VoicePracticePage() {
                 <Mic className="h-12 w-12 text-muted-foreground" />
               </div>
               <div>
-                <p className="font-bold text-xl">Feedback will appear here</p>
+                <p className="font-bold text-xl">Rakshan AI Feedback</p>
                 <p className="text-sm max-w-xs mx-auto text-muted-foreground leading-relaxed">
-                  After you finish speaking, we'll show your transcription, pronunciation score, and fluency feedback.
+                  Your pronunciation score and fluency feedback will appear here.
                 </p>
               </div>
             </div>
@@ -175,8 +174,8 @@ export default function VoicePracticePage() {
                   <Sparkles className="h-10 w-10 text-primary animate-spin" />
                 </div>
                 <div className="space-y-2">
-                  <p className="font-bold text-2xl">Analyzing Fluency</p>
-                  <p className="text-sm text-muted-foreground">Measuring pacing, rhythm, and accent.</p>
+                  <p className="font-bold text-2xl">Analyzing Voice</p>
+                  <p className="text-sm text-muted-foreground">Rakshan AI is measuring pacing and rhythm.</p>
                 </div>
                 <Progress value={65} className="h-2 w-full max-w-xs mx-auto" />
               </CardContent>
@@ -185,13 +184,12 @@ export default function VoicePracticePage() {
 
           {result && (
             <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
-              {/* Score Card */}
               <Card className="border-none shadow-lg bg-primary text-white overflow-hidden rounded-[2.5rem]">
                 <CardContent className="p-8 flex items-center justify-between">
                   <div className="space-y-1">
-                    <p className="text-xs font-bold uppercase tracking-widest text-white/60">Overall Score</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-white/60">Overall Grade</p>
                     <p className="text-6xl font-bold font-headline">{result.overallScore}</p>
-                    <p className="text-sm font-medium text-white/80">Fantastic work! Keep it up.</p>
+                    <p className="text-sm font-medium text-white/80">Great progress with Rakshan AI!</p>
                   </div>
                   <div className="h-24 w-24 bg-white/20 rounded-full flex items-center justify-center border border-white/20 backdrop-blur-md">
                     <Trophy className="h-12 w-12 text-white" />
@@ -199,7 +197,6 @@ export default function VoicePracticePage() {
                 </CardContent>
               </Card>
 
-              {/* Transcription */}
               <Card className="border-none shadow-sm rounded-[2.5rem]">
                 <CardHeader>
                   <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">AI Transcription</CardTitle>
@@ -211,7 +208,6 @@ export default function VoicePracticePage() {
                 </CardContent>
               </Card>
 
-              {/* Detailed Feedback */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="border-none shadow-sm rounded-3xl">
                   <CardHeader className="pb-2">
@@ -238,7 +234,7 @@ export default function VoicePracticePage() {
               {result.suggestions && (
                 <Alert className="rounded-3xl bg-accent/20 border-accent/30">
                   <Sparkles className="h-4 w-4 text-primary" />
-                  <AlertTitle className="text-primary font-bold">Improvement Suggestion</AlertTitle>
+                  <AlertTitle className="text-primary font-bold">Rakshan AI Tips</AlertTitle>
                   <AlertDescription className="text-sm leading-relaxed">{result.suggestions}</AlertDescription>
                 </Alert>
               )}

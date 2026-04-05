@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -61,7 +62,7 @@ export default function GrammarPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight">AI Grammar Tool</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight">Rakshan AI Tutor - Grammar Tool</h1>
         <p className="text-muted-foreground">Type or paste your text below to get instant corrections and feedback.</p>
       </div>
 

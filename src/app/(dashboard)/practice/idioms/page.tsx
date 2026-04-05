@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -38,7 +39,7 @@ export default function IdiomsPage() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Idioms & Phrases</h1>
+          <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Idioms</h1>
           <p className="text-muted-foreground">Master the nuances of English through common expressions.</p>
         </div>
         <div className="flex gap-2 w-full md:max-w-sm">

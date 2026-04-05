@@ -31,18 +31,15 @@ export default function QuizzesPage() {
   const { user } = useUser()
   const db = useFirestore()
   
-  // State for Navigation and Search
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null)
   const [search, setSearch] = useState("")
   const [activeLevel, setActiveLevel] = useState<string>("all")
   
-  // State for Quiz Progress
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
   const [score, setScore] = useState(0)
   const [isFinished, setIsFinished] = useState(false)
 
-  // Derived Quizzes based on search and filters
   const filteredQuizzes = useMemo(() => {
     return SYSTEM_QUIZZES.filter(quiz => {
       const matchesSearch = quiz.title.toLowerCase().includes(search.toLowerCase()) || 
@@ -100,7 +97,6 @@ export default function QuizzesPage() {
     }, { merge: true })
   }
 
-  // Quiz Taking UI
   if (activeQuiz && !isFinished) {
     const currentQuestion = activeQuiz.questions[currentQuestionIndex]
     const progress = ((currentQuestionIndex + 1) / activeQuiz.questions.length) * 100
@@ -109,11 +105,11 @@ export default function QuizzesPage() {
       <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in zoom-in duration-500 pb-12">
         <div className="flex items-center justify-between">
           <Button variant="ghost" onClick={() => setActiveQuizId(null)} className="rounded-full hover:bg-white/50">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Exit Quiz
+            <ArrowLeft className="mr-2 h-4 w-4" /> Exit Rakshan Quiz
           </Button>
           <div className="flex items-center gap-4">
-            <div className="text-sm font-bold text-muted-foreground bg-white/50 px-4 py-1 rounded-full">
-              Question {currentQuestionIndex + 1} of {activeQuiz.questions.length}
+            <div className="text-sm font-bold text-muted-foreground bg-white/50 px-4 py-1 rounded-full border">
+              Question {currentQuestionIndex + 1} / {activeQuiz.questions.length}
             </div>
           </div>
         </div>
@@ -125,7 +121,7 @@ export default function QuizzesPage() {
         <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white/90 backdrop-blur-sm">
           <CardHeader className="p-10 pb-6 text-center space-y-4">
             <span className="text-xs font-bold uppercase tracking-widest text-primary px-4 py-1.5 bg-primary/10 rounded-full mx-auto inline-block border border-primary/20">
-              {activeQuiz.difficulty} • {activeQuiz.title}
+              Rakshan AI - {activeQuiz.difficulty}
             </span>
             <CardTitle className="text-3xl font-headline leading-tight font-bold text-foreground">
               {currentQuestion.questionText}
@@ -155,14 +151,14 @@ export default function QuizzesPage() {
           </CardContent>
           <CardFooter className="bg-primary/5 p-8 flex justify-between items-center px-10 border-t border-primary/10">
             <p className="text-sm text-muted-foreground flex items-center gap-2 font-medium">
-              <HelpCircle className="h-4 w-4 text-primary" /> Select the best answer to proceed
+              <HelpCircle className="h-4 w-4 text-primary" /> Rakshan AI Assessment Mode
             </p>
             <Button 
               className="rounded-full px-12 h-14 text-lg shadow-xl shadow-primary/20 font-bold"
               disabled={!selectedAnswer}
               onClick={handleNext}
             >
-              {currentQuestionIndex === activeQuiz.questions.length - 1 ? "Finish Quiz" : "Next Question"} <ArrowRight className="ml-2 h-4 w-4" />
+              {currentQuestionIndex === activeQuiz.questions.length - 1 ? "Finish Rakshan Quiz" : "Next Question"} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </CardFooter>
         </Card>
@@ -170,7 +166,6 @@ export default function QuizzesPage() {
     )
   }
 
-  // Quiz Result UI
   if (activeQuiz && isFinished) {
     const finalPercentage = Math.round((score / activeQuiz.questions.length) * 100)
     return (
@@ -184,18 +179,18 @@ export default function QuizzesPage() {
           </div>
         </div>
         <div className="space-y-2">
-          <h2 className="text-4xl font-bold font-headline text-foreground">Outstanding Effort!</h2>
-          <p className="text-xl text-muted-foreground">You mastered {finalPercentage}% of the {activeQuiz.title} assessment.</p>
+          <h2 className="text-4xl font-bold font-headline text-foreground">Rakshan AI Result</h2>
+          <p className="text-xl text-muted-foreground">You achieved {finalPercentage}% in {activeQuiz.title}.</p>
         </div>
         <Card className="border-none shadow-xl p-10 bg-white/80 backdrop-blur-sm rounded-[3rem] border border-white">
           <div className="flex justify-around items-center">
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Correct Answers</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Correct</p>
               <p className="text-5xl font-black text-emerald-500 font-headline">{score}</p>
             </div>
             <div className="h-20 w-px bg-gradient-to-b from-transparent via-border to-transparent"></div>
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Total Score</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Total Grade</p>
               <p className="text-5xl font-black text-primary font-headline">{finalPercentage}%</p>
             </div>
           </div>
@@ -205,19 +200,18 @@ export default function QuizzesPage() {
             Retake Quiz
           </Button>
           <Button onClick={() => setActiveQuizId(null)} className="rounded-full px-12 h-14 text-lg shadow-lg shadow-primary/20">
-            Explore More Quizzes
+            Explore Rakshan AI
           </Button>
         </div>
       </div>
     )
   }
 
-  // Quiz Selection Dashboard
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
         <div className="space-y-1">
-          <h1 className="text-4xl font-black font-headline tracking-tight text-primary">Interactive Quizzes</h1>
+          <h1 className="text-4xl font-black font-headline tracking-tight text-primary">Rakshan AI Tutor - Quizzes</h1>
           <p className="text-muted-foreground text-lg">Test your skills and climb the ranks from Beginner to Advanced.</p>
         </div>
         
@@ -225,7 +219,7 @@ export default function QuizzesPage() {
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input 
-              placeholder="Search by topic or title..." 
+              placeholder="Search Rakshan AI quizzes..." 
               className="pl-12 h-14 rounded-2xl border-none shadow-lg bg-white focus-visible:ring-primary/20"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -253,8 +247,8 @@ export default function QuizzesPage() {
               <BrainCircuit className="h-12 w-12 text-muted-foreground" />
             </div>
             <div className="space-y-2">
-              <p className="text-2xl font-bold">No quizzes match your criteria</p>
-              <p className="text-sm text-muted-foreground">Try adjusting your filters or search terms.</p>
+              <p className="text-2xl font-bold">No matching Rakshan AI quizzes</p>
+              <p className="text-sm text-muted-foreground">Try adjusting your filters.</p>
             </div>
             <Button variant="outline" className="rounded-full" onClick={() => { setSearch(""); setActiveLevel("all"); }}>
               Reset Filters
@@ -296,7 +290,7 @@ export default function QuizzesPage() {
                   className="w-full rounded-2xl h-14 gap-2 font-bold shadow-xl shadow-primary/10 group-hover:scale-[1.02] transition-transform" 
                   onClick={() => handleStartQuiz(quiz.id)}
                 >
-                  <Play className="h-4 w-4 fill-current" /> Take Quiz
+                  <Play className="h-4 w-4 fill-current" /> Take Rakshan Quiz
                 </Button>
               </CardFooter>
             </Card>

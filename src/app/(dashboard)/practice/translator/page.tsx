@@ -52,7 +52,7 @@ export default function TranslatorPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">AI Translator</h1>
+        <h1 className="text-3xl font-bold font-headline tracking-tight text-primary">Rakshan AI Tutor - Translator</h1>
         <p className="text-muted-foreground">Translate English text into your native language with AI context.</p>
       </div>
 
@@ -60,12 +60,12 @@ export default function TranslatorPage() {
         <Card className="border-none shadow-sm rounded-[2.5rem] overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Languages className="h-5 w-5 text-primary" /> Translate From English
+              <Languages className="h-5 w-5 text-primary" /> English to {targetLang}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Select Target Language</label>
+              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Target Language</label>
               <Select value={targetLang} onValueChange={setTargetLang}>
                 <SelectTrigger className="rounded-2xl border-border/50 bg-muted/20">
                   <SelectValue placeholder="Select Language" />
@@ -96,7 +96,7 @@ export default function TranslatorPage() {
               onClick={handleTranslate}
               disabled={isTranslating || !text.trim()}
             >
-              {isTranslating ? "Translating..." : "Translate"} <Sparkles className="ml-2 h-4 w-4" />
+              {isTranslating ? "Translating..." : "Translate with Rakshan AI"} <Sparkles className="ml-2 h-4 w-4" />
             </Button>
           </CardFooter>
         </Card>
@@ -108,9 +108,9 @@ export default function TranslatorPage() {
                 <Languages className="h-12 w-12 text-muted-foreground" />
               </div>
               <div>
-                <p className="font-bold text-xl">Translation will appear here</p>
+                <p className="font-bold text-xl">Rakshan AI Translation</p>
                 <p className="text-sm max-w-xs mx-auto text-muted-foreground">
-                  Choose a language and enter text to see the AI-powered translation.
+                  Your translation and context explanation will appear here.
                 </p>
               </div>
             </div>
@@ -120,7 +120,7 @@ export default function TranslatorPage() {
             <Card className="border-none shadow-sm rounded-[2.5rem] animate-pulse h-full min-h-[400px] flex items-center justify-center">
               <div className="text-center space-y-4">
                 <Sparkles className="h-12 w-12 text-primary animate-spin mx-auto" />
-                <p className="font-bold text-lg">AI is translating...</p>
+                <p className="font-bold text-lg">Rakshan AI is translating...</p>
               </div>
             </Card>
           )}
@@ -129,7 +129,7 @@ export default function TranslatorPage() {
             <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
               <Card className="border-none shadow-lg rounded-[2.5rem] bg-white border-l-8 border-primary">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-xs font-bold uppercase tracking-widest text-primary">Translation Results</CardTitle>
+                  <CardTitle className="text-xs font-bold uppercase tracking-widest text-primary">Result</CardTitle>
                   <Button variant="ghost" size="icon" onClick={handleCopy} className="rounded-full">
                     {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
                   </Button>
@@ -142,7 +142,7 @@ export default function TranslatorPage() {
               {result.explanation && (
                 <Card className="border-none shadow-sm rounded-[2rem] bg-accent/5">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">AI Context & Explanation</CardTitle>
+                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Rakshan AI Context</CardTitle>
                   </CardHeader>
                   <CardContent className="p-6 pt-0">
                     <p className="text-sm leading-relaxed text-muted-foreground">{result.explanation}</p>
