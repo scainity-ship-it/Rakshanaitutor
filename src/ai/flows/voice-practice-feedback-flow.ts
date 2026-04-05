@@ -72,10 +72,7 @@ Here is the student's recorded audio:
 {{media url=audioDataUri}}
 
 First, transcribe the student's audio. Then, compare the transcription to the reference sentence.
-Provide detailed feedback on pronunciation and fluency, a score, and any suggested corrections if the spoken text deviates from the reference.
-
-Your response must be a JSON object matching the following schema:
-{{jsonSchema output}}`,
+Provide detailed feedback on pronunciation and fluency, a score, and any suggested corrections if the spoken text deviates from the reference.`,
 });
 
 const voicePracticeFeedbackFlow = ai.defineFlow(

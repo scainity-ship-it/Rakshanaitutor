@@ -16,7 +16,8 @@ import {
   FileText,
   ScanText,
   Lightbulb,
-  Sparkles
+  Sparkles,
+  BrainCircuit
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -41,6 +42,7 @@ const menuItems = [
   { title: "Writing Assistant", icon: FileText, href: "/practice/writing" },
   { title: "Reading", icon: ScanText, href: "/practice/reading" },
   { title: "Idioms & Phrases", icon: Lightbulb, href: "/practice/idioms" },
+  { title: "Sentence Builder", icon: BrainCircuit, href: "/practice/sentence-builder" },
   { title: "Vocabulary", icon: BookOpen, href: "/vocabulary" },
   { title: "Quizzes", icon: Trophy, href: "/quizzes" },
 ]
