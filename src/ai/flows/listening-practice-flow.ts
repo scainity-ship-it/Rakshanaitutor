@@ -3,7 +3,7 @@
  * @fileOverview A Genkit flow for generating English audio for listening practice.
  */
 
-import {ai, googleAIPlugin} from '@/ai/genkit';
+import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 
@@ -63,10 +63,12 @@ const listeningFlow = ai.defineFlow(
     outputSchema: ListeningOutputSchema,
   },
   async input => {
-    // We use the specific TTS model instance from the plugin
-    // The prompt is passed directly to avoid triggering conversational text responses
+    // Generate audio using the Gemini TTS model.
+    // We use the full string identifier to ensure the model is correctly located.
+    // Safety settings are disabled (BLOCK_NONE) to prevent the model from generating 
+    // a text-based refusal which causes a conflict with the TTS-only output.
     const { media } = await ai.generate({
-      model: googleAIPlugin.model('gemini-2.5-flash-preview-tts'),
+      model: 'googleai/gemini-2.5-flash-preview-tts',
       prompt: input.text,
       config: {
         responseModalities: ['AUDIO'],
@@ -75,11 +77,18 @@ const listeningFlow = ai.defineFlow(
             prebuiltVoiceConfig: { voiceName: input.voice },
           },
         },
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' },
+        ],
       },
     });
 
     if (!media || !media.url) {
-      throw new Error('No audio media returned from the model. Please try a different sentence.');
+      throw new Error('No audio media returned from the model. Please check the text and try again.');
     }
 
     // Extract base64 data from the data URI (format: data:audio/pcm;base64,...)
