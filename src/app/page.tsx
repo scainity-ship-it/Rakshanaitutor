@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-[#f8fafc]">
       {/* Navigation - Floating Sticky Header */}
-      <header className="px-6 py-3 flex items-center justify-between bg-white/70 backdrop-blur-xl sticky top-0 z-50 border-b border-white/20 shadow-sm transition-all duration-300">
+      <header className="px-6 py-3 flex items-center justify-between bg-white/80 backdrop-blur-xl sticky top-0 z-50 border-b border-white/20 shadow-sm transition-all duration-300">
         <div className="flex items-center gap-2">
           <div className="bg-primary rounded-lg p-1.5 shadow-sm">
             <GraduationCap className="h-5 w-5 text-white" />
@@ -33,8 +33,7 @@ export default function Home() {
         <section className="relative pt-12 pb-20 lg:pt-16 lg:pb-32 overflow-hidden px-6">
           <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-4 relative z-10">
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-primary/60 uppercase tracking-widest px-1">Rakshan AI Tutor</p>
+              <div className="space-y-2">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-wider">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
