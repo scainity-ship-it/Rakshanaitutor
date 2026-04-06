@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -31,6 +30,8 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Progress } from "@/components/ui/progress"
+
+export const maxDuration = 60;
 
 type ChallengeState = 'idle' | 'loading_content' | 'listening' | 'evaluating' | 'result'
 
@@ -70,8 +71,8 @@ export default function ListeningPage() {
       console.error(err)
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Failed to generate challenge. Please try again."
+        title: "Deployment Timeout or Error",
+        description: err.message || "The AI session took too long. Please try again."
       })
       setState('idle')
     }
@@ -88,12 +89,12 @@ export default function ListeningPage() {
       })
       setResult(evaluation)
       setState('result')
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
       toast({
         variant: "destructive",
         title: "Evaluation Failed",
-        description: "Could not evaluate your transcription."
+        description: err.message || "Could not evaluate your transcription."
       })
       setState('listening')
     }

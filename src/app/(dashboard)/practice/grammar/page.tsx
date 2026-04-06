@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -12,6 +11,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUser, useFirestore } from "@/firebase"
 import { collection, doc, Timestamp } from "firebase/firestore"
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+
+export const maxDuration = 60;
 
 export default function GrammarPage() {
   const { user } = useUser()
@@ -45,9 +46,9 @@ export default function GrammarPage() {
         correctionDate: Timestamp.now().toDate().toISOString()
       }, { merge: true })
 
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
-      setError("Failed to analyze text. Please try again.")
+      setError(err.message || "Failed to analyze text. Please try again.")
     } finally {
       setIsAnalyzing(false)
     }

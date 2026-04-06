@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useRef } from "react"
@@ -11,6 +10,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUser, useFirestore } from "@/firebase"
 import { collection, doc, Timestamp } from "firebase/firestore"
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+
+export const maxDuration = 60;
 
 export default function VoicePracticePage() {
   const { user } = useUser()
@@ -89,9 +90,9 @@ export default function VoicePracticePage() {
           practiceDate: Timestamp.now().toDate().toISOString()
         }, { merge: true })
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
-      setError("Failed to analyze audio. Please try speaking clearly.")
+      setError(err.message || "Failed to analyze audio. Please try speaking clearly.")
     } finally {
       setIsAnalyzing(false)
     }
@@ -146,7 +147,7 @@ export default function VoicePracticePage() {
 
           {error && (
             <Alert variant="destructive" className="rounded-3xl animate-in zoom-in duration-300">
-              <AlertTitle>Microphone Issue</AlertTitle>
+              <AlertTitle>Issue Detected</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}

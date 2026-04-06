@@ -10,16 +10,26 @@ This is a Next.js 15 application designed to help students master English using 
 - **Vocabulary Master**: A 1,000-word syllabus with mastery tracking.
 - **Interactive Quizzes**: Graded assessments for all skill levels.
 
-## Deployment to Vercel
+## Deployment Instructions
 
-To publish **Rakshan AI Tutor** to Vercel, follow these steps:
+### Vercel Deployment (Recommended)
 
-1. **Push your code to GitHub**: Ensure all your latest changes are pushed to a repository.
+1. **Push your code to GitHub**.
 2. **Import to Vercel**: Go to [Vercel Dashboard](https://vercel.com/new) and import your repository.
-3. **Configure Environment Variables**:
-   - During the import process, you **MUST** add your API keys in the "Environment Variables" section.
-   - Add `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY` depending on your Genkit setup) with your Google AI Studio key.
-4. **Deploy**: Click "Deploy". Vercel will automatically detect the Next.js framework and build your project.
+3. **Environment Variables**: Add `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY`) with your Google AI Studio key.
+4. **Deploy**: Vercel will automatically detect the Next.js framework.
+
+### Netlify Deployment
+
+1. **Push your code to GitHub**.
+2. **Import to Netlify**: Go to [Netlify Dashboard](https://app.netlify.com/start) and "Import an existing project".
+3. **Build Settings**:
+   - Build command: `npm run build`
+   - Publish directory: `.next`
+4. **Environment Variables**:
+   - Go to **Site Settings > Environment Variables**.
+   - Add `GOOGLE_GENAI_API_KEY` with your API key.
+5. **Important**: Since AI generations can take time, ensure you are using the Next.js Runtime on Netlify which handles Server Actions correctly.
 
 ## Local Development
 1. Run `npm install`
