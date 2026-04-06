@@ -16,6 +16,8 @@ import {
 import { useToast } from "@/hooks/use-toast"
 import { Textarea } from "@/components/ui/textarea"
 
+export const maxDuration = 60;
+
 export default function WritingAssistantPage() {
   const [topic, setTopic] = useState("")
   const [format, setFormat] = useState<'essay' | 'email' | 'formal_letter' | 'creative'>("essay")

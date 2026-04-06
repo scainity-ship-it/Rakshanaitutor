@@ -9,6 +9,8 @@ import { analyzeReading, type ReadingOutput } from "@/ai/flows/reading-comprehen
 import { useToast } from "@/hooks/use-toast"
 import { Textarea } from "@/components/ui/textarea"
 
+export const maxDuration = 60;
+
 export default function ReadingPage() {
   const [passage, setPassage] = useState("")
   const [isAnalyzing, setIsAnalyzing] = useState(false)

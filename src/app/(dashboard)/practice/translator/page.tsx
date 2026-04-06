@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 
+export const maxDuration = 60;
+
 export default function TranslatorPage() {
   const [text, setText] = useState("")
   const [targetLang, setTargetLang] = useState("Sinhala")

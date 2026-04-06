@@ -9,6 +9,8 @@ import { getIdioms, type IdiomsOutput } from "@/ai/flows/idioms-explanation-flow
 import { useToast } from "@/hooks/use-toast"
 import { Input } from "@/components/ui/input"
 
+export const maxDuration = 60;
+
 export default function IdiomsPage() {
   const [topic, setTopic] = useState("")
   const [isGenerating, setIsGenerating] = useState(false)

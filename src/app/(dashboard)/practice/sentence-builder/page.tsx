@@ -9,6 +9,8 @@ import { Sparkles, RotateCcw, BrainCircuit, Lightbulb, CheckCircle2 } from "luci
 import { buildSentence, type SentenceBuilderOutput } from "@/ai/flows/sentence-builder-flow"
 import { useToast } from "@/hooks/use-toast"
 
+export const maxDuration = 60;
+
 export default function SentenceBuilderPage() {
   const [words, setWords] = useState("")
   const [isGenerating, setIsGenerating] = useState(false)

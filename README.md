@@ -12,24 +12,27 @@ This is a Next.js 15 application designed to help students master English using 
 
 ## Deployment Instructions
 
-### Vercel Deployment (Recommended)
+### One-line explanation for Netlify
+👉 “AI works in Firebase but not Netlify because browser blocks direct API calls, so I use **Next.js Server Actions** as a backend proxy to fix it.”
+
+### Netlify Deployment (Recommended Fix)
 
 1. **Push your code to GitHub**.
-2. **Import to Vercel**: Go to [Vercel Dashboard](https://vercel.com/new) and import your repository.
-3. **Environment Variables**: Add `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY`) with your Google AI Studio key.
-4. **Deploy**: Vercel will automatically detect the Next.js framework.
-
-### Netlify Deployment
-
-1. **Push your code to GitHub**.
-2. **Import to Netlify**: Go to [Netlify Dashboard](https://app.netlify.com/start) and "Import an existing project".
-3. **Build Settings**:
+2. **Import to Netlify**: Go to [Netlify Dashboard](https://app.netlify.com/start).
+3. **Environment Variables**:
+   - Go to **Site Settings > Environment Variables**.
+   - Add `GOOGLE_GENAI_API_KEY` with your Google AI Studio key.
+4. **Build Settings**:
    - Build command: `npm run build`
    - Publish directory: `.next`
-4. **Environment Variables**:
-   - Go to **Site Settings > Environment Variables**.
-   - Add `GOOGLE_GENAI_API_KEY` with your API key.
-5. **Important**: Since AI generations can take time, ensure you are using the Next.js Runtime on Netlify which handles Server Actions correctly.
+5. **Important**: The app uses Server Actions as a secure backend to call the Gemini AI. Ensure the `GOOGLE_GENAI_API_KEY` is set in the Netlify dashboard so the server-side proxy can authenticate.
+
+### Vercel Deployment
+
+1. **Push your code to GitHub**.
+2. **Import to Vercel**: Go to [Vercel Dashboard](https://vercel.com/new).
+3. **Environment Variables**: Add `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY`).
+4. **Deploy**: Vercel handles Next.js Server Actions automatically.
 
 ## Local Development
 1. Run `npm install`
